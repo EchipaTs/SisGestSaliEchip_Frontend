@@ -1,0 +1,41 @@
+.rooms {
+  max-width: 900px;
+  margin: 2rem auto;
+  font-family: sans-serif;
+}
+
+.room-form {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+
+  input {
+    padding: 0.4rem;
+    flex: 1;
+    min-width: 150px;
+  }
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+
+  th, td {
+    border-bottom: 1px solid #ddd;
+    padding: 0.5rem;
+    text-align: left;
+  }
+}
+
+.actions button {
+  margin-right: 0.4rem;
+}
+
+.error {
+  background: #fdecea;
+  color: #b71c1c;
+  padding: 0.6rem;
+  margin-bottom: 1rem;
+  border-radius: 4px;
+}
