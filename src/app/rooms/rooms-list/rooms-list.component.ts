@@ -1,7 +1,7 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RoomsService } from '../../services/rooms.service';
-import { Room } from '../../models/room.model';
+import { Resource, Room } from '../../models/room.model';
 
 @Component({
   selector: 'app-rooms-list',
@@ -16,6 +16,7 @@ export class RoomsListComponent implements OnInit {
   rooms: Room[] = [];
   errorMessage = '';
   editingId: number | null = null;
+  editingResource: Resource | null = null;
   form = { name: '', building: '', capacity: 0 };
 
   ngOnInit(): void {
@@ -45,7 +46,8 @@ export class RoomsListComponent implements OnInit {
       this.roomsService.update(this.editingId, {
         resourceId: this.editingId,
         capacity: this.form.capacity,
-        building: this.form.building
+        building: this.form.building,
+        resource: { ...this.editingResource!, name: this.form.name }
       }).subscribe({
         next: () => { this.resetForm(); this.load(); },
         error: err => (this.errorMessage = this.extractError(err))
@@ -55,6 +57,7 @@ export class RoomsListComponent implements OnInit {
 
   edit(room: Room): void {
     this.editingId = room.resourceId;
+    this.editingResource = room.resource;
     this.form = {
       name: room.resource?.name ?? '',
       building: room.building,
@@ -77,6 +80,7 @@ export class RoomsListComponent implements OnInit {
 
   private resetForm(): void {
     this.editingId = null;
+    this.editingResource = null;
     this.form = { name: '', building: '', capacity: 0 };
   }
 
