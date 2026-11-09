@@ -22,4 +22,5 @@ export interface UpdateRoomRequest {
   resourceId: number;
   capacity: number;
   building: string;
+  resource: Resource;
 }
