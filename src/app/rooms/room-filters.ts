@@ -1,12 +1,10 @@
+// Filtrarea sălilor după cod, clădire și capacitate
 import { Room } from '../models/room.model';
 import { normalizeText } from '../shared/text';
 
 export interface RoomFilters {
-  /** Text căutat în codul/denumirea sălii. */
   search: string;
-  /** Clădirea (corpul) selectată; șirul gol înseamnă toate clădirile. */
   building: string;
-  /** Capacitatea minimă (numărul de locuri). */
   minCapacity: number;
 }
 
@@ -30,7 +28,6 @@ export function filterRooms(rooms: readonly Room[], filters: RoomFilters): Room[
   );
 }
 
-/** Lista clădirilor distincte, sortată, pentru dropdown-ul de filtrare. */
 export function distinctBuildings(rooms: readonly Room[]): string[] {
   return [...new Set(rooms.map((room) => room.building).filter((b) => b.trim() !== ''))].sort(
     (a, b) => a.localeCompare(b, 'ro'),

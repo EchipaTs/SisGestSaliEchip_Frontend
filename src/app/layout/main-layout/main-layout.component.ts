@@ -1,3 +1,4 @@
+// Bara de navigare cu meniul pe roluri
 import { Component, computed, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { USER_ROLE, USER_ROLE_VALUES, UserRole } from '../../models/enums';
@@ -10,11 +11,6 @@ interface NavItem {
   roles: readonly UserRole[];
 }
 
-/**
- * Meniul aplicației, cu opțiuni diferite pe rol.
- * Ecranele noi (Calendar, Rezervările mele, Cerere examen, Cereri) se adaugă aici,
- * cu rolurile care au acces la ele.
- */
 const NAV_ITEMS: readonly NavItem[] = [
   { label: 'Săli', route: '/rooms', roles: USER_ROLE_VALUES },
   { label: 'Utilizatori', route: '/users', roles: [USER_ROLE.SECRETARIAT] },

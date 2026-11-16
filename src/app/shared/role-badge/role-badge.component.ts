@@ -1,7 +1,7 @@
+// Eticheta colorată a rolului
 import { Component, computed, input } from '@angular/core';
 import { USER_ROLE_BADGES, UserRole } from '../../models/enums';
 
-/** Eticheta colorată a rolului: [CADRU DIDACTIC], [SECRETARIAT], [ȘEF GRUPĂ] (REQ-06). */
 @Component({
   selector: 'app-role-badge',
   template: `<span class="role-badge" [class]="'role-badge role-badge--' + role()">{{

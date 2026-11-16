@@ -1,6 +1,6 @@
+// Fereastra de confirmare (de exemplu la ștergere)
 import { Component, input, output } from '@angular/core';
 
-/** Fereastră de confirmare pentru acțiuni ireversibile (de exemplu ștergerea). */
 @Component({
   selector: 'app-confirm-dialog',
   host: { '(document:keydown.escape)': 'cancelled.emit()' },

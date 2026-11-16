@@ -1,4 +1,4 @@
-/** Elimină diacriticele și majusculele, ca „Sală” și „sala” să fie găsite la fel. */
+// Funcții ajutătoare pentru text
 export function normalizeText(text: string): string {
   return text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
 }

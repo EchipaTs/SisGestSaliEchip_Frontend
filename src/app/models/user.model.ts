@@ -1,6 +1,6 @@
+// Modelul pentru utilizatori
 import { UserRole } from './enums';
 
-/** Utilizator, așa cum îl întoarce backend-ul (UserDto), fără parolă și fără hash. */
 export interface User {
   userId: number;
   name: string;
@@ -15,7 +15,6 @@ export interface CreateUserRequest {
   role: UserRole;
 }
 
-/** La actualizare nu se trimite parola. */
 export interface UpdateUserRequest {
   name: string;
   institutionalEmail: string;
