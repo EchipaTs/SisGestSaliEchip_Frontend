@@ -1,0 +1,100 @@
+<div class="modal-backdrop">
+  <form
+    class="modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="user-form-title"
+    [formGroup]="form"
+    (ngSubmit)="save()"
+    novalidate
+  >
+    <h2 id="user-form-title">{{ isEditMode() ? 'Editare utilizator' : 'Adaugă utilizator' }}</h2>
+
+    <div class="form-field">
+      <label for="user-name">Nume și prenume</label>
+      <input
+        id="user-name"
+        formControlName="name"
+        placeholder="ex: Ion Popescu"
+        [maxlength]="maxNameLength"
+      />
+      @if (form.controls.name.touched && form.controls.name.hasError('required')) {
+        <span class="field-error">Numele este obligatoriu.</span>
+      }
+    </div>
+
+    <div class="form-field">
+      <label for="user-email">Email instituțional</label>
+      <input
+        id="user-email"
+        type="email"
+        formControlName="institutionalEmail"
+        placeholder="nume.prenume@usv.ro"
+      />
+      @if (
+        form.controls.institutionalEmail.touched &&
+        form.controls.institutionalEmail.hasError('required')
+      ) {
+        <span class="field-error">Emailul este obligatoriu.</span>
+      }
+      @if (
+        form.controls.institutionalEmail.touched &&
+        form.controls.institutionalEmail.hasError('institutionalEmail')
+      ) {
+        <span class="field-error">
+          Emailul trebuie să se termine în &#64;usv.ro sau &#64;student.usv.ro.
+        </span>
+      }
+    </div>
+
+    @if (!isEditMode()) {
+      <div class="form-field">
+        <label for="user-password">Parolă inițială</label>
+        <input
+          id="user-password"
+          type="password"
+          formControlName="password"
+          autocomplete="new-password"
+        />
+        @if (form.controls.password.touched && form.controls.password.invalid) {
+          <span class="field-error">
+            Parola trebuie să aibă cel puțin {{ minPasswordLength }} caractere.
+          </span>
+        }
+      </div>
+    }
+
+    <div class="form-field">
+      <label for="user-role">Rol</label>
+      <select id="user-role" formControlName="role">
+        <option value="" disabled>Alege rolul</option>
+        @for (role of roles; track role) {
+          <option [value]="role">{{ roleLabels[role] }}</option>
+        }
+      </select>
+      @if (lockRole()) {
+        <span class="field-hint">Nu îți poți schimba propriul rol.</span>
+      }
+      @if (form.controls.role.touched && form.controls.role.hasError('required')) {
+        <span class="field-error">Alege un rol.</span>
+      }
+    </div>
+
+    @if (errorMessage()) {
+      <div class="alert alert-error" role="alert">{{ errorMessage() }}</div>
+    }
+
+    <div class="form-actions">
+      <button type="button" class="btn" (click)="cancel()" [disabled]="isSaving()">Anulează</button>
+      <button type="submit" class="btn btn-primary" [disabled]="isSaving()">
+        {{
+          isSaving()
+            ? 'Se salvează…'
+            : isEditMode()
+              ? 'SALVEAZĂ MODIFICĂRILE'
+              : 'ADAUGĂ UTILIZATORUL'
+        }}
+      </button>
+    </div>
+  </form>
+</div>
