@@ -1,5 +1,4 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { HttpErrorResponse } from '@angular/common/http';
 import { of, throwError } from 'rxjs';
 import { Room } from '../../models/room.model';
 import { RoomsService } from '../../services/rooms.service';
@@ -60,9 +59,7 @@ describe('RoomFormDialogComponent', () => {
 
     it('shows the backend error message and keeps the dialog open', () => {
       roomsService.create.and.returnValue(
-        throwError(
-          () => new HttpErrorResponse({ status: 400, error: 'Există deja o sală cu acest nume.' }),
-        ),
+        throwError(() => new Error('Există deja o sală cu acest nume.')),
       );
       component.form.setValue({ name: 'C201', building: 'C', capacity: 30, description: '' });
       component.save();

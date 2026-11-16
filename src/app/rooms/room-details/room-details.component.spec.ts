@@ -1,5 +1,4 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { HttpErrorResponse } from '@angular/common/http';
 import { Router, provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { UserRole } from '../../models/enums';
@@ -55,12 +54,10 @@ describe('RoomDetailsComponent', () => {
 
   it('shows the not-found message for a missing room', async () => {
     const element = await setup('99');
-    roomsService.getById.and.returnValue(
-      throwError(() => new HttpErrorResponse({ status: 404, error: null })),
-    );
+    roomsService.getById.and.returnValue(throwError(() => new Error('Sala nu a fost găsită.')));
     fixture.componentInstance.load('99');
     fixture.detectChanges();
-    expect(element.textContent).toContain('Elementul căutat nu a fost găsit.');
+    expect(element.textContent).toContain('Sala nu a fost găsită.');
   });
 
   it('hides edit and delete from teachers', async () => {

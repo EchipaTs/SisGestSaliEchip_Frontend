@@ -1,5 +1,4 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { HttpErrorResponse } from '@angular/common/http';
 import { of, throwError } from 'rxjs';
 import { User } from '../../models/user.model';
 import { UsersService } from '../../services/users.service';
@@ -68,9 +67,7 @@ describe('UserFormDialogComponent', () => {
 
     it('shows the duplicate-email error returned by the backend', () => {
       usersService.create.and.returnValue(
-        throwError(
-          () => new HttpErrorResponse({ status: 400, error: 'Emailul este deja folosit.' }),
-        ),
+        throwError(() => new Error('Emailul este deja folosit.')),
       );
       component.form.setValue({
         name: 'Ion',
