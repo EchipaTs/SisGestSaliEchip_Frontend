@@ -1,0 +1,82 @@
+<section class="page">
+  <a class="back-link" routerLink="/rooms">← Înapoi la săli</a>
+
+  @if (isLoading()) {
+    <p class="muted">Se încarcă detaliile sălii…</p>
+  } @else {
+    @if (room(); as room) {
+      <div class="page-header">
+        <div class="title">
+          <h1>{{ name() }}</h1>
+          @if (room.resource?.isActive === false) {
+            <span class="chip chip-inactive">Indisponibilă</span>
+          } @else {
+            <span class="chip chip-success">Activă</span>
+          }
+        </div>
+        @if (canManage()) {
+          <div class="header-actions">
+            <button type="button" class="btn" (click)="isEditing.set(true)">Editează</button>
+            <button type="button" class="btn" (click)="askDelete()">Șterge</button>
+          </div>
+        }
+      </div>
+
+      <div class="details-layout">
+        <div class="photo-placeholder" role="img" aria-label="Fotografia sălii nu este disponibilă">
+          <span>Fotografia sălii nu este încă disponibilă</span>
+        </div>
+
+        <dl class="card info">
+          <dt>Cod sală</dt>
+          <dd>{{ name() }}</dd>
+          <dt>Localizare</dt>
+          <dd>Corp {{ room.building }}</dd>
+          <dt>Capacitate</dt>
+          <dd>{{ room.capacity }} locuri</dd>
+          <dt>Descriere</dt>
+          <dd>{{ room.resource?.description || '—' }}</dd>
+        </dl>
+      </div>
+
+      <div class="sections">
+        <section class="card">
+          <h2>Dotări</h2>
+          <p class="muted">
+            Lista echipamentelor (videoproiector, calculatoare, tablă inteligentă) va fi afișată
+            după ce backend-ul expune dotările sălilor.
+          </p>
+        </section>
+
+        <section class="card">
+          <h2>Orarul sălii</h2>
+          <p class="muted">
+            Orarul curent și intervalele libere vor fi afișate aici după implementarea rezervărilor.
+          </p>
+        </section>
+      </div>
+    } @else {
+      <div class="alert alert-error" role="alert">{{ errorMessage() }}</div>
+      <button type="button" class="btn" (click)="load()">Reîncearcă</button>
+    }
+  }
+</section>
+
+@if (isEditing() && room(); as room) {
+  <app-room-form-dialog
+    [room]="room"
+    (saved)="onRoomSaved($event)"
+    (cancelled)="isEditing.set(false)"
+  />
+}
+
+@if (isConfirmingDelete()) {
+  <app-confirm-dialog
+    title="Ștergi sala?"
+    [message]="'Sala ' + name() + ' va fi ștearsă definitiv.'"
+    [busy]="isDeleting()"
+    [errorMessage]="deleteError()"
+    (confirmed)="confirmDelete()"
+    (cancelled)="cancelDelete()"
+  />
+}
