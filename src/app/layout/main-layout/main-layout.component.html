@@ -1,0 +1,25 @@
+<header class="navbar">
+  <a class="brand" routerLink="/rooms">
+    <span class="brand-logo" aria-hidden="true">USV</span>
+    <span>Rezervări USV</span>
+  </a>
+
+  <nav class="nav-links" aria-label="Meniu principal">
+    @for (item of navItems(); track item.route) {
+      <a [routerLink]="item.route" routerLinkActive="active">{{ item.label }}</a>
+    }
+  </nav>
+
+  @if (currentUser(); as user) {
+    <div class="user-area">
+      <app-role-badge [role]="user.role" />
+      <span class="avatar" [title]="user.name" aria-hidden="true">{{ initials() }}</span>
+      <span class="user-name">{{ user.name }}</span>
+      <button type="button" class="btn btn-small" (click)="logout()">Ieșire</button>
+    </div>
+  }
+</header>
+
+<main>
+  <router-outlet />
+</main>
