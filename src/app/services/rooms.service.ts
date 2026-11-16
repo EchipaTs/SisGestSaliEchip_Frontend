@@ -13,6 +13,10 @@ export class RoomsService {
     return this.http.get<Room[]>(this.baseUrl);
   }
 
+  getById(id: number): Observable<Room> {
+    return this.http.get<Room>(`${this.baseUrl}/${id}`);
+  }
+
   create(request: CreateRoomRequest): Observable<Room> {
     return this.http.post<Room>(this.baseUrl, request);
   }

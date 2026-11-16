@@ -9,6 +9,17 @@ export function isInstitutionalEmail(email: string): boolean {
   return INSTITUTIONAL_EMAIL_PATTERN.test(email.trim());
 }
 
+/** Valoarea trebuie să fie un număr întreg (de exemplu numărul de locuri). */
+export const integerValidator: ValidatorFn = (
+  control: AbstractControl,
+): ValidationErrors | null => {
+  const value: unknown = control.value;
+  if (value === null || value === '') {
+    return null;
+  }
+  return typeof value === 'number' && Number.isInteger(value) ? null : { integer: true };
+};
+
 /**
  * Validator pentru emailul instituțional.
  * Un câmp gol nu e marcat aici; pentru asta se folosește Validators.required.
