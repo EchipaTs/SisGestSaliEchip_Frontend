@@ -1,18 +1,14 @@
+// Fereastra de adăugare și editare a unei săli
 import { Component, OnInit, computed, inject, input, output, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Observable } from 'rxjs';
 import { Resource, Room } from '../../models/room.model';
 import { RoomsService } from '../../services/rooms.service';
-import { extractError } from '../../shared/http-error';
+import { getErrorMessage } from '../../shared/error-message';
 import { integerValidator } from '../../shared/validators';
 
 const MAX_NAME_LENGTH = 100;
 
-/**
- * Modal pentru adăugarea și editarea unei săli (doar pentru Secretariat).
- * Contractul API: la PUT se trimite tot obiectul `resource`, iar backend-ul actualizează
- * doar capacitatea și clădirea, deci denumirea și descrierea sunt blocate la editare.
- */
 @Component({
   selector: 'app-room-form-dialog',
   imports: [ReactiveFormsModule],
@@ -23,7 +19,6 @@ export class RoomFormDialogComponent implements OnInit {
   private formBuilder = inject(FormBuilder);
   private roomsService = inject(RoomsService);
 
-  /** Sala editată; null înseamnă adăugarea unei săli noi. */
   readonly room = input<Room | null>(null);
 
   readonly saved = output<Room>();
@@ -77,7 +72,7 @@ export class RoomFormDialogComponent implements OnInit {
       },
       error: (err: unknown) => {
         this.isSaving.set(false);
-        this.errorMessage.set(extractError(err));
+        this.errorMessage.set(getErrorMessage(err));
       },
     });
   }

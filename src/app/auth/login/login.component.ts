@@ -1,9 +1,10 @@
+// Pagina de autentificare
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DEFAULT_AUTHENTICATED_ROUTE } from '../../guards/auth.guard';
 import { AuthService } from '../../services/auth.service';
-import { extractError } from '../../shared/http-error';
+import { getErrorMessage } from '../../shared/error-message';
 import { institutionalEmailValidator } from '../../shared/validators';
 
 @Component({
@@ -45,12 +46,11 @@ export class LoginComponent {
       },
       error: (err: unknown) => {
         this.isSubmitting.set(false);
-        this.errorMessage.set(extractError(err));
+        this.errorMessage.set(getErrorMessage(err));
       },
     });
   }
 
-  /** Acceptă doar adrese interne, ca returnUrl să nu poată trimite în afara aplicației. */
   private safeReturnUrl(): string {
     const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
     return returnUrl?.startsWith('/') && !returnUrl.startsWith('//')

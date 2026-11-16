@@ -1,3 +1,4 @@
+// Pagina cu detaliile unei săli
 import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { USER_ROLE } from '../../models/enums';
@@ -5,15 +6,10 @@ import { Room } from '../../models/room.model';
 import { AuthService } from '../../services/auth.service';
 import { RoomsService } from '../../services/rooms.service';
 import { ConfirmDialogComponent } from '../../shared/confirm-dialog/confirm-dialog.component';
-import { extractError } from '../../shared/http-error';
+import { getErrorMessage } from '../../shared/error-message';
 import { RoomFormDialogComponent } from '../room-form-dialog/room-form-dialog.component';
 import { roomDisplayName } from '../room-filters';
 
-/**
- * Pagina de detalii a unei săli (KAN-26/27).
- * Fotografia, dotările și orarul nu există încă în API: secțiunile lor sunt pregătite
- * și afișează un mesaj până când backend-ul le expune.
- */
 @Component({
   selector: 'app-room-details',
   imports: [RouterLink, RoomFormDialogComponent, ConfirmDialogComponent],
@@ -25,7 +21,6 @@ export class RoomDetailsComponent {
   private authService = inject(AuthService);
   private router = inject(Router);
 
-  /** Parametrul :id din rută (legat automat prin withComponentInputBinding). */
   readonly id = input.required<string>();
 
   readonly room = signal<Room | null>(null);
@@ -68,7 +63,7 @@ export class RoomDetailsComponent {
         this.isLoading.set(false);
       },
       error: (err: unknown) => {
-        this.errorMessage.set(extractError(err));
+        this.errorMessage.set(getErrorMessage(err));
         this.isLoading.set(false);
       },
     });
@@ -103,7 +98,7 @@ export class RoomDetailsComponent {
       },
       error: (err: unknown) => {
         this.isDeleting.set(false);
-        this.deleteError.set(extractError(err));
+        this.deleteError.set(getErrorMessage(err));
       },
     });
   }

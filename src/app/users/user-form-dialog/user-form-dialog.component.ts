@@ -1,20 +1,16 @@
+// Fereastra de adăugare și editare a unui utilizator
 import { Component, OnInit, computed, inject, input, output, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Observable } from 'rxjs';
 import { USER_ROLE_LABELS, USER_ROLE_VALUES, UserRole, isUserRole } from '../../models/enums';
 import { User } from '../../models/user.model';
 import { UsersService } from '../../services/users.service';
-import { extractError } from '../../shared/http-error';
+import { getErrorMessage } from '../../shared/error-message';
 import { institutionalEmailValidator } from '../../shared/validators';
 
 const MAX_NAME_LENGTH = 100;
 const MIN_PASSWORD_LENGTH = 8;
 
-/**
- * Modal pentru adăugarea și editarea unui utilizator (KAN-15).
- * Validările urmează regulile backend-ului: email @usv.ro / @student.usv.ro,
- * parolă de minimum 8 caractere (doar la creare) și rol din lista fixă.
- */
 @Component({
   selector: 'app-user-form-dialog',
   imports: [ReactiveFormsModule],
@@ -25,9 +21,7 @@ export class UserFormDialogComponent implements OnInit {
   private formBuilder = inject(FormBuilder);
   private usersService = inject(UsersService);
 
-  /** Utilizatorul editat; null înseamnă adăugarea unui utilizator nou. */
   readonly user = input<User | null>(null);
-  /** Rolul propriului cont nu se poate schimba, ca Secretariatul să nu-și piardă accesul. */
   readonly lockRole = input(false);
 
   readonly saved = output<User>();
@@ -57,7 +51,6 @@ export class UserFormDialogComponent implements OnInit {
         institutionalEmail: user.institutionalEmail,
         role: user.role,
       });
-      // Parola nu se trimite la actualizare.
       this.form.controls.password.disable();
     }
     if (this.lockRole()) {
@@ -86,7 +79,7 @@ export class UserFormDialogComponent implements OnInit {
       },
       error: (err: unknown) => {
         this.isSaving.set(false);
-        this.errorMessage.set(extractError(err));
+        this.errorMessage.set(getErrorMessage(err));
       },
     });
   }

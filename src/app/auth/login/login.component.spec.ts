@@ -1,7 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { of, throwError } from 'rxjs';
-import { HttpErrorResponse } from '@angular/common/http';
 import { User } from '../../models/user.model';
 import { AuthService } from '../../services/auth.service';
 import { LoginComponent } from './login.component';
@@ -72,12 +71,12 @@ describe('LoginComponent', () => {
     expect(router.navigateByUrl).not.toHaveBeenCalled();
   });
 
-  it('shows the server error when the backend is down', () => {
-    authService.login.and.returnValue(throwError(() => new HttpErrorResponse({ status: 0 })));
+  it('shows the error message when login fails', () => {
+    authService.login.and.returnValue(throwError(() => new Error('Serviciul nu este disponibil.')));
     fill('ion.popescu@usv.ro');
     component.submit();
 
-    expect(component.errorMessage()).toContain('Serverul nu răspunde');
+    expect(component.errorMessage()).toBe('Serviciul nu este disponibil.');
     expect(component.isSubmitting()).toBeFalse();
   });
 });

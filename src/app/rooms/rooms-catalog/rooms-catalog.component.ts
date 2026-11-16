@@ -1,3 +1,4 @@
+// Pagina cu catalogul de săli
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -6,18 +7,10 @@ import { Room } from '../../models/room.model';
 import { AuthService } from '../../services/auth.service';
 import { RoomsService } from '../../services/rooms.service';
 import { ConfirmDialogComponent } from '../../shared/confirm-dialog/confirm-dialog.component';
-import { extractError } from '../../shared/http-error';
+import { getErrorMessage } from '../../shared/error-message';
 import { RoomFormDialogComponent } from '../room-form-dialog/room-form-dialog.component';
 import { distinctBuildings, filterRooms, roomDisplayName } from '../room-filters';
 
-/** Valoarea folosită pentru „Sala nouă” în modal. */
-const NEW_ROOM = null;
-
-/**
- * Catalogul de săli (KAN-20/21, KAN-23/24): carduri, căutare după cod,
- * filtre după clădire și capacitate. Adăugarea, editarea și ștergerea
- * sunt disponibile doar Secretariatului.
- */
 @Component({
   selector: 'app-rooms-catalog',
   imports: [FormsModule, RouterLink, RoomFormDialogComponent, ConfirmDialogComponent],
@@ -36,7 +29,6 @@ export class RoomsCatalogComponent implements OnInit {
   readonly building = signal('');
   readonly minCapacity = signal(0);
 
-  /** undefined = modal închis, null = sală nouă, Room = sală editată. */
   readonly roomInForm = signal<Room | null | undefined>(undefined);
   readonly roomToDelete = signal<Room | null>(null);
   readonly isDeleting = signal(false);
@@ -73,7 +65,7 @@ export class RoomsCatalogComponent implements OnInit {
         this.isLoading.set(false);
       },
       error: (err: unknown) => {
-        this.errorMessage.set(extractError(err));
+        this.errorMessage.set(getErrorMessage(err));
         this.isLoading.set(false);
       },
     });
@@ -86,7 +78,7 @@ export class RoomsCatalogComponent implements OnInit {
   }
 
   openCreate(): void {
-    this.roomInForm.set(NEW_ROOM);
+    this.roomInForm.set(null);
   }
 
   openEdit(room: Room): void {
@@ -127,7 +119,7 @@ export class RoomsCatalogComponent implements OnInit {
       },
       error: (err: unknown) => {
         this.isDeleting.set(false);
-        this.deleteError.set(extractError(err));
+        this.deleteError.set(getErrorMessage(err));
       },
     });
   }

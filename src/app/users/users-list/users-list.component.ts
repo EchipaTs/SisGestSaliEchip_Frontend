@@ -1,3 +1,4 @@
+// Pagina de administrare a utilizatorilor
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { USER_ROLE_LABELS, USER_ROLE_VALUES, UserRole } from '../../models/enums';
@@ -5,15 +6,11 @@ import { User } from '../../models/user.model';
 import { AuthService } from '../../services/auth.service';
 import { UsersService } from '../../services/users.service';
 import { ConfirmDialogComponent } from '../../shared/confirm-dialog/confirm-dialog.component';
-import { extractError } from '../../shared/http-error';
+import { getErrorMessage } from '../../shared/error-message';
 import { RoleBadgeComponent } from '../../shared/role-badge/role-badge.component';
 import { normalizeText } from '../../shared/text';
 import { UserFormDialogComponent } from '../user-form-dialog/user-form-dialog.component';
 
-/**
- * Administrarea utilizatorilor și a rolurilor (KAN-15), doar pentru Secretariat.
- * Accesul este restricționat și din rută, prin roleGuard.
- */
 @Component({
   selector: 'app-users-list',
   imports: [FormsModule, RoleBadgeComponent, UserFormDialogComponent, ConfirmDialogComponent],
@@ -31,7 +28,6 @@ export class UsersListComponent implements OnInit {
   readonly search = signal('');
   readonly roleFilter = signal<UserRole | ''>('');
 
-  /** undefined = modal închis, null = utilizator nou, User = utilizator editat. */
   readonly userInForm = signal<User | null | undefined>(undefined);
   readonly userToDelete = signal<User | null>(null);
   readonly isDeleting = signal(false);
@@ -66,7 +62,7 @@ export class UsersListComponent implements OnInit {
         this.isLoading.set(false);
       },
       error: (err: unknown) => {
-        this.errorMessage.set(extractError(err));
+        this.errorMessage.set(getErrorMessage(err));
         this.isLoading.set(false);
       },
     });
@@ -122,7 +118,7 @@ export class UsersListComponent implements OnInit {
       },
       error: (err: unknown) => {
         this.isDeleting.set(false);
-        this.deleteError.set(extractError(err));
+        this.deleteError.set(getErrorMessage(err));
       },
     });
   }
