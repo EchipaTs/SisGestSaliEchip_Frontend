@@ -1,0 +1,112 @@
+.profile-container {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 50px 20px;
+  min-height: 80vh;
+  background-color: #fafafa;
+}
+
+.profile-card {
+  width: 100%;
+  max-width: 500px;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+
+  .profile-header {
+    display: flex;
+    align-items: center;
+    padding: 20px 10px;
+    gap: 20px;
+
+    .avatar-placeholder {
+      width: 70px;
+      height: 70px;
+      background-color: #e0e0e0;
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+
+      mat-icon {
+        font-size: 40px;
+        height: 40px;
+        width: 40px;
+        color: #757575;
+      }
+    }
+
+    .header-text {
+      display: flex;
+      flex-direction: column;
+      
+      mat-card-title {
+        font-size: 24px;
+        font-weight: 500;
+        margin-bottom: 8px;
+      }
+
+      .role-badge {
+        background-color: #e3f2fd;
+        color: #1976d2;
+        padding: 4px 12px;
+        border-radius: 16px;
+        font-size: 13px;
+        font-weight: 500;
+      }
+    }
+  }
+
+  .profile-details {
+    padding: 25px 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+
+    .detail-row {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+
+      mat-icon {
+        background: #f5f5f5;
+        padding: 8px;
+        border-radius: 50%;
+      }
+
+      .detail-text {
+        display: flex;
+        flex-direction: column;
+
+        .label {
+          font-size: 12px;
+          color: #888;
+          text-transform: uppercase;
+          letter-spacing: 0.5px;
+        }
+
+        .value {
+          font-size: 16px;
+          color: #333;
+          font-weight: 500;
+          margin-top: 2px;
+        }
+      }
+    }
+  }
+
+  .profile-actions {
+    padding: 15px;
+    display: flex;
+    justify-content: flex-end;
+
+    button {
+      border-radius: 8px;
+      padding: 0 20px;
+      
+      mat-icon {
+        margin-right: 5px;
+      }
+    }
+  }
+}

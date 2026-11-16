@@ -1,0 +1,24 @@
+<div class="calendar-container">
+  <div class="header">
+    <h2>Calendar Rezervări - Sala C201</h2>
+    <p class="subtitle">Selectează o zi disponibilă pentru a solicita o rezervare.</p>
+  </div>
+
+  <mat-card class="calendar-card">
+    <mat-calendar
+      [selected]="selectedDate"
+      (selectedChange)="onDateSelected($event)"
+      [dateFilter]="dateFilter">
+    </mat-calendar>
+  </mat-card>
+
+  <div class="action-section" *ngIf="selectedDate">
+    <div class="selection-info">
+      <span>Data selectată:</span>
+      <strong>{{ selectedDate | date:'dd.MM.yyyy' }}</strong>
+    </div>
+    <button mat-raised-button color="primary" (click)="openBookingDialog()">
+      Creează cerere
+    </button>
+  </div>
+</div>

@@ -1,0 +1,57 @@
+<div class="profile-container">
+  <mat-card class="profile-card">
+    
+    <!-- Antet Profil (Avatar, Nume, Rol) -->
+    <mat-card-header class="profile-header">
+      <div class="avatar-placeholder">
+        <mat-icon>person</mat-icon>
+      </div>
+      <div class="header-text">
+        <mat-card-title>{{ currentUser.name }}</mat-card-title>
+        <mat-card-subtitle>
+          <span class="role-badge">{{ currentUser.roleDisplayName }}</span>
+        </mat-card-subtitle>
+      </div>
+    </mat-card-header>
+
+    <mat-divider></mat-divider>
+
+    <!-- Conținut Profil (Detalii specifice) -->
+    <mat-card-content class="profile-details">
+      <div class="detail-row">
+        <mat-icon color="primary">email</mat-icon>
+        <div class="detail-text">
+          <span class="label">Email Instituțional</span>
+          <span class="value">{{ currentUser.email }}</span>
+        </div>
+      </div>
+
+      <div class="detail-row">
+        <mat-icon color="primary">groups</mat-icon>
+        <div class="detail-text">
+          <span class="label">Asociere / Grupă</span>
+          <span class="value">{{ currentUser.departmentOrGroup }}</span>
+        </div>
+      </div>
+      
+      <div class="detail-row">
+        <mat-icon color="primary">verified_user</mat-icon>
+        <div class="detail-text">
+          <span class="label">Nivel Acces Sistem</span>
+          <span class="value">{{ currentUser.role }}</span>
+        </div>
+      </div>
+    </mat-card-content>
+
+    <mat-divider></mat-divider>
+
+    <!-- Acțiuni -->
+    <mat-card-actions class="profile-actions">
+      <button mat-stroked-button color="warn" (click)="onLogout()">
+        <mat-icon>logout</mat-icon>
+        Deconectare
+      </button>
+    </mat-card-actions>
+
+  </mat-card>
+</div>

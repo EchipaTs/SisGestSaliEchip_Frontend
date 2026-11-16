@@ -1,0 +1,51 @@
+<div class="login-container">
+  <mat-card class="login-card">
+    <mat-card-header>
+      <div class="header-content">
+        <mat-icon class="logo-icon" color="primary">school</mat-icon>
+        <mat-card-title>Autentificare</mat-card-title>
+        <mat-card-subtitle>Sistemul de Gestiune a Sălilor și Echipamentelor</mat-card-subtitle>
+      </div>
+    </mat-card-header>
+
+    <mat-card-content>
+      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="login-form">
+        
+        <!-- Câmp Email Instituțional -->
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Email instituțional</mat-label>
+          <input matInput formControlName="email" type="email" placeholder="ex: nume@usv.ro">
+          <mat-error *ngIf="loginForm.get('email')?.hasError('required')">
+            Email-ul este obligatoriu.
+          </mat-error>
+          <mat-error *ngIf="loginForm.get('email')?.hasError('email') && !loginForm.get('email')?.hasError('required')">
+            Te rugăm să introduci o adresă de email validă.
+          </mat-error>
+        </mat-form-field>
+
+        <!-- Câmp Parolă -->
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Parolă</mat-label>
+          <input matInput [type]="hidePassword ? 'password' : 'text'" formControlName="password">
+          <!-- Buton iconiță ochi pentru a vedea parola -->
+          <button mat-icon-button matSuffix (click)="hidePassword = !hidePassword" type="button">
+            <mat-icon>{{ hidePassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+          </button>
+          <mat-error *ngIf="loginForm.get('password')?.hasError('required')">
+            Parola este obligatorie.
+          </mat-error>
+          <mat-error *ngIf="loginForm.get('password')?.hasError('minlength')">
+            Parola trebuie să aibă minim 6 caractere.
+          </mat-error>
+        </mat-form-field>
+
+        <!-- Buton de submit -->
+        <button mat-raised-button color="primary" type="submit" class="submit-button" [disabled]="loginForm.invalid || isLoading">
+          <span *ngIf="!isLoading">Conectare</span>
+          <span *ngIf="isLoading">Se încarcă...</span>
+        </button>
+
+      </form>
+    </mat-card-content>
+  </mat-card>
+</div>
