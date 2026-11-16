@@ -1,6 +1,4 @@
-// Stiluri globale reutilizabile (butoane, formulare, carduri, modal, etichete de rol).
-// Culorile urmează REQ-06: etichete colorate pe roluri și buton verde explicit (#16A34A).
-
+// Stiluri comune pentru toate paginile
 :root {
   --color-primary: #16a34a;
   --color-primary-hover: #15803d;
@@ -56,7 +54,6 @@ h3 {
   flex-wrap: wrap;
 }
 
-// Butoane
 .btn {
   display: inline-flex;
   align-items: center;
@@ -107,7 +104,6 @@ h3 {
   font-size: 0.875rem;
 }
 
-// Formulare
 .form-field {
   display: flex;
   flex-direction: column;
@@ -165,7 +161,6 @@ h3 {
   margin-top: 0.5rem;
 }
 
-// Mesaje
 .alert {
   padding: 0.7rem 0.9rem;
   border-radius: var(--radius);
@@ -186,7 +181,6 @@ h3 {
   color: var(--color-muted);
 }
 
-// Carduri
 .card {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
@@ -195,7 +189,6 @@ h3 {
   padding: 1rem;
 }
 
-// Tabele
 .table {
   width: 100%;
   border-collapse: collapse;
@@ -214,7 +207,6 @@ h3 {
   }
 }
 
-// Etichete (chip-uri)
 .chip {
   display: inline-block;
   padding: 0.15rem 0.6rem;
@@ -237,7 +229,6 @@ h3 {
   color: #991b1b;
 }
 
-// Modal
 .modal-backdrop {
   position: fixed;
   inset: 0;
