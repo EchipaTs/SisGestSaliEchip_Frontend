@@ -1,0 +1,68 @@
+<div class="modal-backdrop">
+  <form
+    class="modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="room-form-title"
+    [formGroup]="form"
+    (ngSubmit)="save()"
+    novalidate
+  >
+    <h2 id="room-form-title">{{ isEditMode() ? 'Editare sală' : 'Adaugă sală' }}</h2>
+
+    <div class="form-field">
+      <label for="room-name">Denumire (cod sală)</label>
+      <input
+        id="room-name"
+        formControlName="name"
+        placeholder="ex: C201"
+        [maxlength]="maxNameLength"
+      />
+      @if (isEditMode()) {
+        <span class="field-hint">Denumirea nu se poate modifica după creare.</span>
+      }
+      @if (form.controls.name.touched && form.controls.name.hasError('required')) {
+        <span class="field-error">Denumirea este obligatorie.</span>
+      }
+    </div>
+
+    <div class="form-row">
+      <div class="form-field">
+        <label for="room-building">Clădire (corp)</label>
+        <input id="room-building" formControlName="building" placeholder="ex: C" />
+        @if (form.controls.building.touched && form.controls.building.hasError('required')) {
+          <span class="field-error">Clădirea este obligatorie.</span>
+        }
+      </div>
+
+      <div class="form-field">
+        <label for="room-capacity">Capacitate (locuri)</label>
+        <input id="room-capacity" type="number" min="1" step="1" formControlName="capacity" />
+        @if (form.controls.capacity.touched && form.controls.capacity.invalid) {
+          <span class="field-error"
+            >Capacitatea trebuie să fie un număr întreg mai mare decât 0.</span
+          >
+        }
+      </div>
+    </div>
+
+    <div class="form-field">
+      <label for="room-description">Descriere (opțional)</label>
+      <textarea id="room-description" rows="3" formControlName="description"></textarea>
+      @if (isEditMode()) {
+        <span class="field-hint">Descrierea nu se poate modifica după creare.</span>
+      }
+    </div>
+
+    @if (errorMessage()) {
+      <div class="alert alert-error" role="alert">{{ errorMessage() }}</div>
+    }
+
+    <div class="form-actions">
+      <button type="button" class="btn" (click)="cancel()" [disabled]="isSaving()">Anulează</button>
+      <button type="submit" class="btn btn-primary" [disabled]="isSaving()">
+        {{ isSaving() ? 'Se salvează…' : isEditMode() ? 'SALVEAZĂ MODIFICĂRILE' : 'ADAUGĂ SALA' }}
+      </button>
+    </div>
+  </form>
+</div>

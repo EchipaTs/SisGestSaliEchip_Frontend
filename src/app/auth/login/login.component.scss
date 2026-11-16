@@ -1,0 +1,89 @@
+.login-page {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 100vh;
+}
+
+.login-hero {
+  display: flex;
+  align-items: flex-end;
+  padding: 3rem;
+  background: linear-gradient(135deg, #14532d 0%, #16a34a 60%, #4ade80 100%);
+  color: #fff;
+
+  h1 {
+    font-size: 2rem;
+    line-height: 1.2;
+    margin-bottom: 0.5rem;
+  }
+
+  p {
+    margin: 0;
+    opacity: 0.9;
+  }
+}
+
+.login-panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 440px;
+  padding: 2rem;
+
+  h2 {
+    margin: 1.25rem 0 1.5rem;
+  }
+}
+
+.login-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-weight: 700;
+}
+
+.login-logo {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 6px;
+  background: var(--color-primary);
+  color: #fff;
+  font-size: 0.8rem;
+}
+
+.login-submit {
+  width: 100%;
+  padding: 0.8rem;
+  margin-bottom: 0.75rem;
+}
+
+.field-hint {
+  margin: 0.25rem 0 0;
+}
+
+.demo-accounts {
+  margin-top: 1rem;
+  font-size: 0.85rem;
+
+  ul {
+    margin: 0.4rem 0 0;
+    padding-left: 1.2rem;
+  }
+}
+
+@media (width <= 800px) {
+  .login-page {
+    grid-template-columns: 1fr;
+  }
+
+  .login-hero {
+    display: none;
+  }
+}

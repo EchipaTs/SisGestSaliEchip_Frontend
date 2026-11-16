@@ -1,0 +1,123 @@
+<section class="page">
+  <div class="page-header">
+    <h1>Săli</h1>
+    @if (canManage()) {
+      <button type="button" class="btn btn-primary" (click)="openCreate()">+ Adaugă sală</button>
+    }
+  </div>
+
+  <div class="card filters" role="search">
+    <div class="form-field">
+      <label for="room-search">Caută după cod</label>
+      <input
+        id="room-search"
+        type="search"
+        placeholder="ex: C201"
+        [ngModel]="search()"
+        (ngModelChange)="search.set($event)"
+      />
+    </div>
+
+    <div class="form-field">
+      <label for="room-building-filter">Clădire</label>
+      <select
+        id="room-building-filter"
+        [ngModel]="building()"
+        (ngModelChange)="building.set($event)"
+      >
+        <option value="">Toate clădirile</option>
+        @for (item of buildings(); track item) {
+          <option [value]="item">Corp {{ item }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="form-field">
+      <label for="room-capacity-filter">Capacitate minimă: {{ minCapacity() }} locuri</label>
+      <input
+        id="room-capacity-filter"
+        type="range"
+        min="0"
+        step="1"
+        [max]="maxCapacity()"
+        [ngModel]="minCapacity()"
+        (ngModelChange)="minCapacity.set(+$event)"
+      />
+    </div>
+
+    <div class="filters-footer">
+      <span class="muted">{{ filteredRooms().length }} din {{ rooms().length }} săli</span>
+      @if (hasActiveFilters()) {
+        <button type="button" class="btn btn-small" (click)="resetFilters()">
+          Resetează filtrele
+        </button>
+      }
+    </div>
+  </div>
+
+  @if (errorMessage()) {
+    <div class="alert alert-error" role="alert">
+      {{ errorMessage() }}
+      <button type="button" class="btn btn-small" (click)="load()">Reîncearcă</button>
+    </div>
+  }
+
+  @if (isLoading()) {
+    <p class="muted">Se încarcă sălile…</p>
+  } @else {
+    <div class="room-grid">
+      @for (room of filteredRooms(); track room.resourceId) {
+        <article class="card room-card">
+          <div class="room-card-header">
+            <h2>{{ displayName(room) }}</h2>
+            @if (room.resource?.isActive === false) {
+              <span class="chip chip-inactive">Indisponibilă</span>
+            } @else {
+              <span class="chip chip-success">Activă</span>
+            }
+          </div>
+          <p class="room-meta">Corp {{ room.building }} · {{ room.capacity }} locuri</p>
+          @if (room.resource?.description) {
+            <p class="room-description muted">{{ room.resource?.description }}</p>
+          }
+          <div class="room-actions">
+            <a class="btn btn-small" [routerLink]="['/rooms', room.resourceId]">Detalii</a>
+            @if (canManage()) {
+              <button type="button" class="btn btn-small" (click)="openEdit(room)">Editează</button>
+              <button type="button" class="btn btn-small" (click)="askDelete(room)">Șterge</button>
+            }
+          </div>
+        </article>
+      } @empty {
+        @if (!errorMessage()) {
+          <p class="muted empty">
+            {{
+              rooms().length === 0
+                ? 'Nu există încă săli în sistem.'
+                : 'Nicio sală nu corespunde filtrelor.'
+            }}
+          </p>
+        }
+      }
+    </div>
+  }
+</section>
+
+@if (roomInForm() !== undefined) {
+  <app-room-form-dialog
+    [room]="roomInForm() ?? null"
+    (saved)="onRoomSaved()"
+    (cancelled)="closeForm()"
+  />
+}
+
+@if (roomToDelete(); as room) {
+  <app-confirm-dialog
+    title="Ștergi sala?"
+    [message]="'Sala ' + displayName(room) + ' va fi ștearsă definitiv.'"
+    [busy]="isDeleting()"
+    [errorMessage]="deleteError()"
+    (confirmed)="confirmDelete()"
+    (cancelled)="cancelDelete()"
+  />
+}

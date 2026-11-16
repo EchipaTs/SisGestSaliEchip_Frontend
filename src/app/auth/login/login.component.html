@@ -1,0 +1,69 @@
+<div class="login-page">
+  <section class="login-hero" aria-hidden="true">
+    <div class="hero-content">
+      <h1>Sistem de Gestiune a Sălilor și Echipamentelor</h1>
+      <p>Universitatea „Ștefan cel Mare” din Suceava</p>
+    </div>
+  </section>
+
+  <section class="login-panel">
+    <form class="card login-card" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <div class="login-brand">
+        <span class="login-logo" aria-hidden="true">USV</span>
+        <span>Sistem de Rezervări USV</span>
+      </div>
+
+      <h2>Autentificare</h2>
+
+      <div class="form-field">
+        <label for="email">Email instituțional</label>
+        <input
+          id="email"
+          type="email"
+          formControlName="email"
+          placeholder="nume.prenume@usv.ro / @student.usv.ro"
+          autocomplete="username"
+        />
+        @if (form.controls.email.touched && form.controls.email.hasError('required')) {
+          <span class="field-error">Introdu emailul instituțional.</span>
+        }
+        @if (form.controls.email.touched && form.controls.email.hasError('institutionalEmail')) {
+          <span class="field-error">
+            Doar emailul instituțional este permis (&#64;usv.ro sau &#64;student.usv.ro).
+          </span>
+        }
+      </div>
+
+      <div class="form-field">
+        <label for="password">Parolă</label>
+        <input
+          id="password"
+          type="password"
+          formControlName="password"
+          autocomplete="current-password"
+        />
+        @if (form.controls.password.touched && form.controls.password.hasError('required')) {
+          <span class="field-error">Introdu parola.</span>
+        }
+      </div>
+
+      @if (errorMessage()) {
+        <div class="alert alert-error" role="alert">{{ errorMessage() }}</div>
+      }
+
+      <button type="submit" class="btn btn-primary login-submit" [disabled]="isSubmitting()">
+        {{ isSubmitting() ? 'Se verifică…' : 'AUTENTIFICĂ-TE' }}
+      </button>
+
+      <p class="field-hint">Ai uitat parola? Contactează secretariatul facultății.</p>
+      <div class="alert alert-info demo-accounts">
+        <strong>Conturi demo</strong> (orice parolă):
+        <ul>
+          <li>secretariat&#64;usv.ro – Secretariat</li>
+          <li>profesor&#64;usv.ro – Cadru didactic</li>
+          <li>sef.grupa&#64;student.usv.ro – Șef de grupă</li>
+        </ul>
+      </div>
+    </form>
+  </section>
+</div>
