@@ -1,4 +1,5 @@
 import { Room } from '../models/room.model';
+import { normalizeText } from '../shared/text';
 
 export interface RoomFilters {
   /** Text căutat în codul/denumirea sălii. */
@@ -14,11 +15,6 @@ export const EMPTY_ROOM_FILTERS: Readonly<RoomFilters> = {
   building: '',
   minCapacity: 0,
 };
-
-/** Elimină diacriticele și majusculele, ca „Sală” și „sala” să fie găsite la fel. */
-export function normalizeText(text: string): string {
-  return text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
-}
 
 export function roomDisplayName(room: Room): string {
   return room.resource?.name ?? `Sala #${room.resourceId}`;

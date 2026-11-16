@@ -3,9 +3,9 @@ import {
   EMPTY_ROOM_FILTERS,
   distinctBuildings,
   filterRooms,
-  normalizeText,
   roomDisplayName,
 } from './room-filters';
+import { normalizeText } from '../shared/text';
 
 function room(resourceId: number, name: string | null, building: string, capacity: number): Room {
   return {
