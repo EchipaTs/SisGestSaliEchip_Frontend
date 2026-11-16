@@ -1,0 +1,116 @@
+<section class="page">
+  <div class="page-header">
+    <h1>Utilizatori</h1>
+    <button type="button" class="btn btn-primary" (click)="openCreate()">
+      + Adaugă utilizator
+    </button>
+  </div>
+
+  <div class="card filters" role="search">
+    <div class="form-field">
+      <label for="user-search">Caută după nume sau email</label>
+      <input
+        id="user-search"
+        type="search"
+        placeholder="ex: Popescu"
+        [ngModel]="search()"
+        (ngModelChange)="search.set($event)"
+      />
+    </div>
+    <div class="form-field">
+      <label for="user-role-filter">Rol</label>
+      <select
+        id="user-role-filter"
+        [ngModel]="roleFilter()"
+        (ngModelChange)="roleFilter.set($event)"
+      >
+        <option value="">Toate rolurile</option>
+        @for (role of roles; track role) {
+          <option [value]="role">{{ roleLabels[role] }}</option>
+        }
+      </select>
+    </div>
+  </div>
+
+  @if (errorMessage()) {
+    <div class="alert alert-error" role="alert">
+      {{ errorMessage() }}
+      <button type="button" class="btn btn-small" (click)="load()">Reîncearcă</button>
+    </div>
+  }
+
+  @if (isLoading()) {
+    <p class="muted">Se încarcă utilizatorii…</p>
+  } @else if (!errorMessage()) {
+    <div class="card table-card">
+      <table class="table">
+        <thead>
+          <tr>
+            <th scope="col">Nume</th>
+            <th scope="col">Email instituțional</th>
+            <th scope="col">Rol</th>
+            <th scope="col"><span class="visually-hidden">Acțiuni</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (user of filteredUsers(); track user.userId) {
+            <tr>
+              <td>
+                {{ user.name }}
+                @if (isCurrentUser(user)) {
+                  <span class="muted">(tu)</span>
+                }
+              </td>
+              <td>{{ user.institutionalEmail }}</td>
+              <td><app-role-badge [role]="user.role" /></td>
+              <td class="actions">
+                <button type="button" class="btn btn-small" (click)="openEdit(user)">
+                  Editează
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-small"
+                  [disabled]="isCurrentUser(user)"
+                  [title]="isCurrentUser(user) ? 'Nu îți poți șterge propriul cont.' : ''"
+                  (click)="askDelete(user)"
+                >
+                  Șterge
+                </button>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="4" class="muted">
+                {{
+                  users().length === 0
+                    ? 'Nu există încă utilizatori.'
+                    : 'Niciun utilizator nu corespunde filtrelor.'
+                }}
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>
+
+@if (userInForm() !== undefined) {
+  <app-user-form-dialog
+    [user]="userInForm() ?? null"
+    [lockRole]="userInForm()?.userId === currentUserId()"
+    (saved)="onUserSaved($event)"
+    (cancelled)="closeForm()"
+  />
+}
+
+@if (userToDelete(); as user) {
+  <app-confirm-dialog
+    title="Ștergi utilizatorul?"
+    [message]="user.name + ' (' + user.institutionalEmail + ') va fi șters definitiv.'"
+    [busy]="isDeleting()"
+    [errorMessage]="deleteError()"
+    (confirmed)="confirmDelete()"
+    (cancelled)="cancelDelete()"
+  />
+}

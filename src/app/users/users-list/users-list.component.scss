@@ -1,0 +1,31 @@
+.filters {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 0 1rem;
+  margin-bottom: 1.25rem;
+
+  .form-field {
+    margin-bottom: 0;
+  }
+}
+
+.table-card {
+  padding: 0;
+  overflow-x: auto;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.alert .btn {
+  margin-left: 0.75rem;
+}
+
+@media (width <= 800px) {
+  .filters {
+    grid-template-columns: 1fr;
+  }
+}
