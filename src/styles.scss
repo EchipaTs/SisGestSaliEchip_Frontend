@@ -127,6 +127,9 @@ h3 {
     border-radius: var(--radius);
     font: inherit;
     background: var(--color-surface);
+    width: 100%;
+    min-width: 0;
+    accent-color: var(--color-primary);
 
     &:disabled {
       background: var(--color-background);
@@ -151,7 +154,7 @@ h3 {
 
 .form-row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 0 1rem;
 }
 

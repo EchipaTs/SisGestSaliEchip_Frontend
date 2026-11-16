@@ -63,19 +63,21 @@
               </td>
               <td>{{ user.institutionalEmail }}</td>
               <td><app-role-badge [role]="user.role" /></td>
-              <td class="actions">
-                <button type="button" class="btn btn-small" (click)="openEdit(user)">
-                  Editează
-                </button>
-                <button
-                  type="button"
-                  class="btn btn-small"
-                  [disabled]="isCurrentUser(user)"
-                  [title]="isCurrentUser(user) ? 'Nu îți poți șterge propriul cont.' : ''"
-                  (click)="askDelete(user)"
-                >
-                  Șterge
-                </button>
+              <td>
+                <div class="actions">
+                  <button type="button" class="btn btn-small" (click)="openEdit(user)">
+                    Editează
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-small"
+                    [disabled]="isCurrentUser(user)"
+                    [title]="isCurrentUser(user) ? 'Nu îți poți șterge propriul cont.' : ''"
+                    (click)="askDelete(user)"
+                  >
+                    Șterge
+                  </button>
+                </div>
               </td>
             </tr>
           } @empty {
