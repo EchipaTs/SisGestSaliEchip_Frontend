@@ -1,15 +1,15 @@
-// Serviciul de autentificare: utilizatorul conectat și rolul lui
+import { HttpClient } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { Observable, map, tap } from 'rxjs';
+import { Observable, tap } from 'rxjs';
+import { environment } from '../../environments/environment';
 import { UserRole } from '../models/enums';
 import { User } from '../models/user.model';
-import { UsersService } from './users.service';
 
 const STORAGE_KEY = 'sgse.currentUser';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
-  private usersService = inject(UsersService);
+  private http = inject(HttpClient);
 
   private readonly currentUserSignal = signal<User | null>(readStoredUser());
 
@@ -17,16 +17,13 @@ export class AuthService {
   readonly isLoggedIn = computed(() => this.currentUserSignal() !== null);
   readonly role = computed<UserRole | null>(() => this.currentUserSignal()?.role ?? null);
 
-  login(email: string): Observable<User | null> {
-    const normalizedEmail = email.trim().toLowerCase();
-    return this.usersService.getAll().pipe(
-      map((users) => users.find((user) => user.institutionalEmail === normalizedEmail) ?? null),
-      tap((user) => {
-        if (user) {
-          this.setCurrentUser(user);
-        }
-      }),
-    );
+  login(email: string, password: string): Observable<User> {
+    return this.http
+      .post<User>(`${environment.apiUrl}/auth/login`, {
+        email: email.trim().toLowerCase(),
+        password,
+      })
+      .pipe(tap((user) => this.setCurrentUser(user)));
   }
 
   logout(): void {
