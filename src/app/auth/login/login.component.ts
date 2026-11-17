@@ -6,6 +6,7 @@ import { DEFAULT_AUTHENTICATED_ROUTE } from '../../guards/auth.guard';
 import { AuthService } from '../../services/auth.service';
 import { getErrorMessage } from '../../shared/error-message';
 import { institutionalEmailValidator } from '../../shared/validators';
+import { HttpErrorResponse } from '@angular/common/http';
 
 @Component({
   selector: 'app-login',
@@ -35,18 +36,18 @@ export class LoginComponent {
     }
 
     this.isSubmitting.set(true);
-    this.authService.login(this.form.getRawValue().email).subscribe({
-      next: (user) => {
+    const { email, password } = this.form.getRawValue();
+
+    this.authService.login(email, password).subscribe({
+      next: () => {
         this.isSubmitting.set(false);
-        if (!user) {
-          this.errorMessage.set('Nu există niciun cont cu acest email instituțional.');
-          return;
-        }
         void this.router.navigateByUrl(this.safeReturnUrl());
       },
-      error: (err: unknown) => {
+      error: (err: HttpErrorResponse) => {
         this.isSubmitting.set(false);
-        this.errorMessage.set(getErrorMessage(err));
+        this.errorMessage.set(
+          err.status === 401 ? 'Email sau parolă incorectă.' : getErrorMessage(err),
+        );
       },
     });
   }
