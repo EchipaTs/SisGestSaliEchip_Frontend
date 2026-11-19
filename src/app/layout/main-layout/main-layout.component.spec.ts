@@ -51,6 +51,13 @@ describe('MainLayoutComponent', () => {
     expect(menuLabels()).toEqual(['Săli', 'Cererile mele']);
   });
 
+  it('links the name of the user to the profile page', () => {
+    setup('teacher');
+    const link = (fixture.nativeElement as HTMLElement).querySelector('.user-link');
+    expect(link?.getAttribute('href')).toBe('/profile');
+    expect(link?.textContent).toContain('Ion Popescu');
+  });
+
   it('shows the initials and the role of the logged-in user', () => {
     setup('group_leader');
     const text = (fixture.nativeElement as HTMLElement).textContent;

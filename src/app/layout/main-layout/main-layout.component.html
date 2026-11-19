@@ -13,8 +13,10 @@
   @if (currentUser(); as user) {
     <div class="user-area">
       <app-role-badge [role]="user.role" />
-      <span class="avatar" [title]="user.name" aria-hidden="true">{{ initials() }}</span>
-      <span class="user-name">{{ user.name }}</span>
+      <a class="user-link" routerLink="/profile" title="Profilul meu">
+        <span class="avatar" aria-hidden="true">{{ initials() }}</span>
+        <span class="user-name">{{ user.name }}</span>
+      </a>
       <button type="button" class="btn btn-small" (click)="logout()">Ieșire</button>
     </div>
   }
