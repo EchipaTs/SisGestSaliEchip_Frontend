@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
+import { AdminDashboardComponent } from './admin/admin-dashboard/admin-dashboard.component';
 import { LoginComponent } from './auth/login/login.component';
-import { authGuard, guestGuard, roleGuard } from './guards/auth.guard';
+import { authGuard, guestGuard, homeGuard, roleGuard } from './guards/auth.guard';
 import { MainLayoutComponent } from './layout/main-layout/main-layout.component';
 import { UsersListComponent } from './users/users-list/users-list.component';
 import { USER_ROLE } from './models/enums';
@@ -14,7 +15,13 @@ export const routes: Routes = [
     component: MainLayoutComponent,
     canActivate: [authGuard],
     children: [
-      { path: '', redirectTo: 'rooms', pathMatch: 'full' },
+      { path: '', pathMatch: 'full', canActivate: [homeGuard], children: [] },
+      {
+        path: 'admin',
+        component: AdminDashboardComponent,
+        canActivate: [roleGuard(USER_ROLE.SECRETARIAT)],
+        title: 'Panou de administrare',
+      },
       { path: 'rooms', component: RoomsCatalogComponent, title: 'Săli' },
       { path: 'rooms/:id', component: RoomDetailsComponent, title: 'Detalii sală' },
       {

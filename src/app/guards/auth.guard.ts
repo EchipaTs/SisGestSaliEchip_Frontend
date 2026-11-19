@@ -2,10 +2,16 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 import { map } from 'rxjs';
-import { UserRole } from '../models/enums';
+import { USER_ROLE, UserRole } from '../models/enums';
 import { AuthService } from '../services/auth.service';
 
 export const DEFAULT_AUTHENTICATED_ROUTE = '/rooms';
+export const ADMIN_ROUTE = '/admin';
+
+// Administratorul (secretariatul) începe la panoul de administrare, ceilalți la săli
+export function getHomeRoute(role: UserRole | null): string {
+  return role === USER_ROLE.SECRETARIAT ? ADMIN_ROUTE : DEFAULT_AUTHENTICATED_ROUTE;
+}
 
 // Fiecare gardă reia întâi sesiunea salvată, ca rolul să fie cel de pe server
 export const authGuard: CanActivateFn = (_route, state) => {
@@ -25,7 +31,15 @@ export const guestGuard: CanActivateFn = () => {
   const router = inject(Router);
   return inject(AuthService)
     .restoreSession()
-    .pipe(map((user) => (user !== null ? router.parseUrl(DEFAULT_AUTHENTICATED_ROUTE) : true)));
+    .pipe(map((user) => (user !== null ? router.parseUrl(getHomeRoute(user.role)) : true)));
+};
+
+// Adresa "/" duce fiecare rol la pagina lui de start
+export const homeGuard: CanActivateFn = () => {
+  const router = inject(Router);
+  return inject(AuthService)
+    .restoreSession()
+    .pipe(map((user) => router.parseUrl(getHomeRoute(user?.role ?? null))));
 };
 
 export function roleGuard(...allowedRoles: UserRole[]): CanActivateFn {

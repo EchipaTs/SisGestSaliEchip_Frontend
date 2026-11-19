@@ -64,6 +64,14 @@ describe('LoginComponent', () => {
     expect(router.navigateByUrl).toHaveBeenCalledWith('/rooms');
   });
 
+  it('opens the admin panel after the administrator logs in', () => {
+    authService.login.and.returnValue(of({ ...teacher, role: 'secretariat', office: 'Birou 12' }));
+    fill('secretariat@usv.ro');
+    component.submit();
+
+    expect(router.navigateByUrl).toHaveBeenCalledWith('/admin');
+  });
+
   it('shows a message when the email or the password is wrong', () => {
     authService.login.and.returnValue(
       throwError(() => new HttpErrorResponse({ status: 401, statusText: 'Unauthorized' })),

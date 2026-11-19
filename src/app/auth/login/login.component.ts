@@ -2,7 +2,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { DEFAULT_AUTHENTICATED_ROUTE } from '../../guards/auth.guard';
+import { getHomeRoute } from '../../guards/auth.guard';
 import { AuthService } from '../../services/auth.service';
 import { getErrorMessage } from '../../shared/error-message';
 import { institutionalEmailValidator } from '../../shared/validators';
@@ -39,9 +39,9 @@ export class LoginComponent {
     const { email, password } = this.form.getRawValue();
 
     this.authService.login(email, password).subscribe({
-      next: () => {
+      next: (user) => {
         this.isSubmitting.set(false);
-        void this.router.navigateByUrl(this.safeReturnUrl());
+        void this.router.navigateByUrl(this.safeReturnUrl(getHomeRoute(user.role)));
       },
       error: (err: HttpErrorResponse) => {
         this.isSubmitting.set(false);
@@ -52,10 +52,8 @@ export class LoginComponent {
     });
   }
 
-  private safeReturnUrl(): string {
+  private safeReturnUrl(homeRoute: string): string {
     const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
-    return returnUrl?.startsWith('/') && !returnUrl.startsWith('//')
-      ? returnUrl
-      : DEFAULT_AUTHENTICATED_ROUTE;
+    return returnUrl?.startsWith('/') && !returnUrl.startsWith('//') ? returnUrl : homeRoute;
   }
 }
