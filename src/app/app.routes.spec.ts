@@ -86,6 +86,13 @@ describe('app routes', () => {
     }
   });
 
+  it('opens the profile page for every logged in role', async () => {
+    for (const role of ['teacher', 'group_leader', 'secretariat'] as const) {
+      signIn(role);
+      expect(await open('/profile')).toBe('/profile');
+    }
+  });
+
   it('opens the exam requests page for the secretariat', async () => {
     signIn('secretariat');
     expect(await open('/manage-requests')).toBe('/manage-requests');

@@ -1,0 +1,38 @@
+<section class="page">
+  <div class="page-header">
+    <h1>Profilul meu</h1>
+    @if (user()) {
+      <button type="button" class="btn" (click)="isEditing.set(true)">Editează profilul</button>
+    }
+  </div>
+
+  @if (successMessage()) {
+    <div class="alert alert-info" role="status">{{ successMessage() }}</div>
+  }
+
+  @if (user(); as user) {
+    <dl class="card info">
+      <dt>Nume</dt>
+      <dd>{{ user.name }}</dd>
+      <dt>Email instituțional</dt>
+      <dd>{{ user.institutionalEmail }}</dd>
+      <dt>Rol</dt>
+      <dd><app-role-badge [role]="user.role" /> {{ roleLabel() }}</dd>
+      <dt>{{ roleDetailLabel() }}</dt>
+      <dd>{{ roleDetailValue() }}</dd>
+    </dl>
+
+    <p>
+      <a routerLink="/my-bookings">{{ bookingsLink() }}</a>
+    </p>
+  }
+</section>
+
+@if (isEditing() && user(); as user) {
+  <app-user-form-dialog
+    [user]="user"
+    [lockRole]="true"
+    (saved)="onSaved($event)"
+    (cancelled)="isEditing.set(false)"
+  />
+}

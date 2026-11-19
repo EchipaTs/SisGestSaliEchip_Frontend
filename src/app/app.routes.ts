@@ -8,6 +8,7 @@ import { authGuard, guestGuard, homeGuard, roleGuard } from './guards/auth.guard
 import { MainLayoutComponent } from './layout/main-layout/main-layout.component';
 import { UsersListComponent } from './users/users-list/users-list.component';
 import { USER_ROLE } from './models/enums';
+import { ProfileComponent } from './profile/profile.component';
 import { RoomDetailsComponent } from './rooms/room-details/room-details.component';
 import { RoomsCatalogComponent } from './rooms/rooms-catalog/rooms-catalog.component';
 
@@ -29,6 +30,7 @@ export const routes: Routes = [
       { path: 'rooms/:id', component: RoomDetailsComponent, title: 'Detalii sală' },
       { path: 'rooms/:id/calendar', component: RoomCalendarComponent, title: 'Calendar sală' },
       { path: 'my-bookings', component: MyBookingsComponent, title: 'Rezervările mele' },
+      { path: 'profile', component: ProfileComponent, title: 'Profilul meu' },
       {
         path: 'manage-requests',
         component: ManageRequestsComponent,
