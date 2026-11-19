@@ -43,6 +43,11 @@ export const RESERVATION_TYPE = {
 
 export type ReservationType = (typeof RESERVATION_TYPE)[keyof typeof RESERVATION_TYPE];
 
+export const RESERVATION_TYPE_LABELS: Readonly<Record<ReservationType, string>> = {
+  direct: 'Rezervare directă',
+  exam: 'Examen',
+};
+
 export const RESERVATION_STATUS = {
   PENDING: 'pending',
   APPROVED: 'approved',
@@ -53,6 +58,15 @@ export const RESERVATION_STATUS = {
 } as const;
 
 export type ReservationStatus = (typeof RESERVATION_STATUS)[keyof typeof RESERVATION_STATUS];
+
+export const RESERVATION_STATUS_LABELS: Readonly<Record<ReservationStatus, string>> = {
+  pending: 'În așteptare',
+  approved: 'Aprobată',
+  rejected: 'Respinsă',
+  cancelled: 'Anulată',
+  overwritten: 'Suprascrisă',
+  finalized: 'Finalizată',
+};
 
 export function isUserRole(value: unknown): value is UserRole {
   return typeof value === 'string' && (USER_ROLE_VALUES as readonly string[]).includes(value);

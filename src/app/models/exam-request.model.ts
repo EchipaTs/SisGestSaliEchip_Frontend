@@ -1,4 +1,4 @@
-// Modelul cererilor de examen, după entitatea ExamRequest din backend
+// Modelele cererilor de examen, după răspunsurile și cererile din backend
 import { ReservationStatus } from './enums';
 
 export interface ExamRequest {
@@ -15,4 +15,20 @@ export interface ExamRequest {
   state: ReservationStatus;
   comment?: string | null;
   createdAt: string;
+}
+
+export interface CreateExamRequestRequest {
+  groupLeaderUserId: number;
+  roomId: number;
+  subject: string;
+  groupCode: string;
+  studentCount: number;
+  startTime: string;
+  endTime: string;
+}
+
+export interface ReviewExamRequestRequest {
+  reviewedByUserId: number;
+  approve: boolean;
+  comment?: string | null;
 }
