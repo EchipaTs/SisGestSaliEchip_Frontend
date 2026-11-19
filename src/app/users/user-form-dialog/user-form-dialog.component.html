@@ -80,6 +80,16 @@
       }
     </div>
 
+    @if (roleDetailLabel(); as label) {
+      <div class="form-field">
+        <label for="user-role-detail">{{ label }}</label>
+        <input id="user-role-detail" formControlName="roleDetail" />
+        @if (form.controls.roleDetail.touched && form.controls.roleDetail.invalid) {
+          <span class="field-error">Completează câmpul „{{ label }}”.</span>
+        }
+      </div>
+    }
+
     @if (errorMessage()) {
       <div class="alert alert-error" role="alert">{{ errorMessage() }}</div>
     }

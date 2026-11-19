@@ -9,12 +9,14 @@ const USER: User = {
   name: 'Ion Popescu',
   institutionalEmail: 'ion.popescu@usv.ro',
   role: 'teacher',
+  department: 'Informatică',
 };
 
 describe('UserFormDialogComponent', () => {
   let fixture: ComponentFixture<UserFormDialogComponent>;
   let component: UserFormDialogComponent;
   let usersService: jasmine.SpyObj<UsersService>;
+  let element: HTMLElement;
 
   async function setup(user: User | null, lockRole = false): Promise<void> {
     usersService = jasmine.createSpyObj<UsersService>('UsersService', ['create', 'update']);
@@ -27,18 +29,24 @@ describe('UserFormDialogComponent', () => {
     fixture.componentRef.setInput('lockRole', lockRole);
     component = fixture.componentInstance;
     fixture.detectChanges();
+    element = fixture.nativeElement as HTMLElement;
+  }
+
+  function roleDetailLabel(): string | undefined {
+    return element.querySelector('label[for="user-role-detail"]')?.textContent?.trim();
   }
 
   describe('create mode', () => {
     beforeEach(() => setup(null));
 
-    it('creates a user with a normalized email and the chosen role', () => {
+    it('creates a teacher with the department and a normalized email', () => {
       usersService.create.and.returnValue(of(USER));
       component.form.setValue({
         name: ' Ion Popescu ',
         institutionalEmail: ' Ion.Popescu@USV.ro ',
         password: 'parola123',
         role: 'teacher',
+        roleDetail: ' Informatică ',
       });
       component.save();
 
@@ -47,15 +55,62 @@ describe('UserFormDialogComponent', () => {
         institutionalEmail: 'ion.popescu@usv.ro',
         password: 'parola123',
         role: 'teacher',
+        department: 'Informatică',
       });
     });
 
-    it('rejects a personal email, a short password and a missing role', () => {
+    it('sends only the field of the chosen role', () => {
+      usersService.create.and.returnValue(of(USER));
+      component.form.setValue({
+        name: 'Maria Rusu',
+        institutionalEmail: 'maria.rusu@usv.ro',
+        password: 'parola123',
+        role: 'secretariat',
+        roleDetail: 'Birou 12',
+      });
+      component.save();
+
+      const request = usersService.create.calls.mostRecent().args[0];
+      expect(request.role).toBe('secretariat');
+      expect(Object.keys(request)).toContain('office');
+      expect(Object.keys(request)).not.toContain('department');
+      expect(Object.keys(request)).not.toContain('groupCode');
+    });
+
+    it('shows no extra field until a role is chosen', () => {
+      expect(roleDetailLabel()).toBeUndefined();
+    });
+
+    it('shows only the extra field of the selected role', () => {
+      component.form.controls.role.setValue('teacher');
+      fixture.detectChanges();
+      expect(roleDetailLabel()).toBe('Departament');
+
+      component.form.controls.role.setValue('secretariat');
+      fixture.detectChanges();
+      expect(roleDetailLabel()).toBe('Birou');
+
+      component.form.controls.role.setValue('group_leader');
+      fixture.detectChanges();
+      expect(roleDetailLabel()).toBe('Cod grupă');
+      expect(element.querySelectorAll('#user-role-detail').length).toBe(1);
+    });
+
+    it('clears the extra field when the role changes', () => {
+      component.form.controls.role.setValue('teacher');
+      component.form.controls.roleDetail.setValue('Informatică');
+      component.form.controls.role.setValue('group_leader');
+
+      expect(component.form.controls.roleDetail.value).toBe('');
+    });
+
+    it('rejects a personal email, a short password, a missing role and a blank detail', () => {
       component.form.setValue({
         name: 'Ion',
         institutionalEmail: 'ion@gmail.com',
         password: 'scurta',
         role: '',
+        roleDetail: '',
       });
       component.save();
 
@@ -63,6 +118,22 @@ describe('UserFormDialogComponent', () => {
       expect(component.form.controls.institutionalEmail.hasError('institutionalEmail')).toBeTrue();
       expect(component.form.controls.password.hasError('minlength')).toBeTrue();
       expect(component.form.controls.role.hasError('required')).toBeTrue();
+      expect(component.form.controls.roleDetail.hasError('notBlank')).toBeTrue();
+    });
+
+    it('does not save when the extra field has only spaces', () => {
+      component.form.setValue({
+        name: 'Ion',
+        institutionalEmail: 'ion@usv.ro',
+        password: 'parola123',
+        role: 'teacher',
+        roleDetail: '   ',
+      });
+      component.save();
+      fixture.detectChanges();
+
+      expect(usersService.create).not.toHaveBeenCalled();
+      expect(element.textContent).toContain('Completează câmpul „Departament”.');
     });
 
     it('shows the duplicate-email error returned by the backend', () => {
@@ -74,30 +145,64 @@ describe('UserFormDialogComponent', () => {
         institutionalEmail: 'ion@usv.ro',
         password: 'parola123',
         role: 'secretariat',
+        roleDetail: 'Birou 12',
       });
       component.save();
 
       expect(component.errorMessage()).toBe('Emailul este deja folosit.');
+      expect(component.isSaving()).toBeFalse();
     });
   });
 
   describe('edit mode', () => {
-    it('updates without sending a password', async () => {
+    it('fills in the extra field of the current role and sends no password', async () => {
       await setup(USER);
       usersService.update.and.returnValue(of(USER));
-      component.form.patchValue({ role: 'group_leader' });
+
+      expect(component.form.controls.roleDetail.value).toBe('Informatică');
+      expect(roleDetailLabel()).toBe('Departament');
+
       component.save();
 
       expect(component.form.controls.password.disabled).toBeTrue();
       expect(usersService.update).toHaveBeenCalledWith(5, {
         name: 'Ion Popescu',
         institutionalEmail: 'ion.popescu@usv.ro',
-        role: 'group_leader',
+        role: 'teacher',
+        department: 'Informatică',
       });
     });
 
+    it('asks for the new field when the role changes', async () => {
+      await setup(USER);
+      usersService.update.and.returnValue(of(USER));
+
+      component.form.controls.role.setValue('group_leader');
+      component.save();
+      expect(usersService.update).not.toHaveBeenCalled();
+
+      component.form.controls.roleDetail.setValue('3141A');
+      component.save();
+      expect(usersService.update).toHaveBeenCalledWith(5, {
+        name: 'Ion Popescu',
+        institutionalEmail: 'ion.popescu@usv.ro',
+        role: 'group_leader',
+        groupCode: '3141A',
+      });
+    });
+
+    it('brings back the saved value when the original role is chosen again', async () => {
+      await setup(USER);
+
+      component.form.controls.role.setValue('secretariat');
+      expect(component.form.controls.roleDetail.value).toBe('');
+
+      component.form.controls.role.setValue('teacher');
+      expect(component.form.controls.roleDetail.value).toBe('Informatică');
+    });
+
     it('locks the role of the logged-in user but still saves the other fields', async () => {
-      await setup({ ...USER, role: 'secretariat' }, true);
+      await setup({ ...USER, role: 'secretariat', office: 'Birou 12' }, true);
       usersService.update.and.returnValue(of(USER));
       component.form.patchValue({ name: 'Ion P.' });
       component.save();
@@ -107,6 +212,7 @@ describe('UserFormDialogComponent', () => {
         name: 'Ion P.',
         institutionalEmail: 'ion.popescu@usv.ro',
         role: 'secretariat',
+        office: 'Birou 12',
       });
     });
   });
