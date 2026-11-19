@@ -68,16 +68,6 @@
   margin: 0.25rem 0 0;
 }
 
-.demo-accounts {
-  margin-top: 1rem;
-  font-size: 0.85rem;
-
-  ul {
-    margin: 0.4rem 0 0;
-    padding-left: 1.2rem;
-  }
-}
-
 @media (width <= 800px) {
   .login-page {
     grid-template-columns: 1fr;

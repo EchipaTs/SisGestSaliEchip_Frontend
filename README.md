@@ -5,24 +5,22 @@ Certificatul HTTPS: rulează o dată dotnet dev-certs https --trust.
 Frontend: în folderul Frontend rulează npm install, apoi ng serve.
 Portul: dacă backend-ul pornește pe alt port decât cel din environment.ts, actualizează apiUrl. Frontend-ul trebuie să ruleze pe localhost:4200, altfel CORS din Program.cs blochează cererile.
 
-Utilizare test backend:
-
-git fetch
-git checkout front_DR
-git pull
-npm install
-npx ng serve
-
-Dacă nu este clonat:
+Rularea frontend-ului local:
 
 git clone https://github.com/EchipaTs/SisGestSaliEchip_Frontend.git
 cd SisGestSaliEchip_Frontend
-git checkout front_DR
 npm install
 npx ng serve
 
-Apoi deschideti http://localhost:4200 în browser și intră cu unul dintre conturile demo, cu orice parolă:
+Dacă repository-ul este deja clonat, actualizează-l cu git checkout master și git pull, apoi rulează npm install.
 
-secretariat@usv.ro: vede Săli și Utilizatori, cu adăugare, editare și ștergere
-profesor@usv.ro: vede doar Săli
-sef.grupa@student.usv.ro: Șef de grupă
+Apoi deschide http://localhost:4200 în browser. Backend-ul trebuie să fie pornit pe https://localhost:7131 (adresa din src/environments/environment.ts), iar autentificarea se face cu un utilizator existent în baza de date.
+
+Construirea aplicației: npx ng build (rezultatul este în folderul dist).
+
+Verificări înainte de pull request:
+
+npm run lint
+npm run format:check
+npm test
+npm run build
