@@ -86,6 +86,16 @@ describe('app routes', () => {
     }
   });
 
+  it('opens the exam requests page for the secretariat', async () => {
+    signIn('secretariat');
+    expect(await open('/manage-requests')).toBe('/manage-requests');
+  });
+
+  it('keeps the exam requests page closed to group leaders', async () => {
+    signIn('group_leader');
+    expect(await open('/manage-requests')).toBe('/rooms');
+  });
+
   it('sends anonymous users to login and remembers the page they wanted', async () => {
     expect(await open('/admin')).toBe('/login?returnUrl=%2Fadmin');
   });

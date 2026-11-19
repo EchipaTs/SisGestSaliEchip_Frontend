@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { AdminDashboardComponent } from './admin/admin-dashboard/admin-dashboard.component';
 import { LoginComponent } from './auth/login/login.component';
+import { ManageRequestsComponent } from './bookings/manage-requests/manage-requests.component';
 import { MyBookingsComponent } from './bookings/my-bookings/my-bookings.component';
 import { RoomCalendarComponent } from './bookings/room-calendar/room-calendar.component';
 import { authGuard, guestGuard, homeGuard, roleGuard } from './guards/auth.guard';
@@ -28,6 +29,12 @@ export const routes: Routes = [
       { path: 'rooms/:id', component: RoomDetailsComponent, title: 'Detalii sală' },
       { path: 'rooms/:id/calendar', component: RoomCalendarComponent, title: 'Calendar sală' },
       { path: 'my-bookings', component: MyBookingsComponent, title: 'Rezervările mele' },
+      {
+        path: 'manage-requests',
+        component: ManageRequestsComponent,
+        canActivate: [roleGuard(USER_ROLE.SECRETARIAT)],
+        title: 'Cereri de examen',
+      },
       {
         path: 'users',
         component: UsersListComponent,

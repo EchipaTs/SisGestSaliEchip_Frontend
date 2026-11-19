@@ -32,7 +32,13 @@ describe('MainLayoutComponent', () => {
 
   it('shows the admin panel and the users page to the secretariat', () => {
     setup('secretariat');
-    expect(menuLabels()).toEqual(['Panou', 'Săli', 'Rezervările mele', 'Utilizatori']);
+    expect(menuLabels()).toEqual([
+      'Panou',
+      'Săli',
+      'Rezervările mele',
+      'Cereri examen',
+      'Utilizatori',
+    ]);
   });
 
   it('shows the rooms and the own reservations to teachers', () => {
