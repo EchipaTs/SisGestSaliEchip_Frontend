@@ -28,3 +28,10 @@ export const institutionalEmailValidator: ValidatorFn = (
   }
   return isInstitutionalEmail(value) ? null : { institutionalEmail: true };
 };
+
+export const notBlankValidator: ValidatorFn = (
+  control: AbstractControl,
+): ValidationErrors | null => {
+  const value: unknown = control.value;
+  return typeof value === 'string' && value.trim() !== '' ? null : { notBlank: true };
+};

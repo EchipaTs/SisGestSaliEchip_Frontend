@@ -21,6 +21,21 @@ export const USER_ROLE_BADGES: Readonly<Record<UserRole, string>> = {
   group_leader: 'ȘEF GRUPĂ',
 };
 
+// Câmpul suplimentar cerut de backend pentru fiecare rol
+export const USER_ROLE_EXTRA_FIELD = {
+  teacher: 'department',
+  secretariat: 'office',
+  group_leader: 'groupCode',
+} as const satisfies Record<UserRole, string>;
+
+export type UserRoleExtraField = (typeof USER_ROLE_EXTRA_FIELD)[UserRole];
+
+export const USER_ROLE_EXTRA_FIELD_LABELS: Readonly<Record<UserRoleExtraField, string>> = {
+  department: 'Departament',
+  office: 'Birou',
+  groupCode: 'Cod grupă',
+};
+
 export const RESERVATION_TYPE = {
   DIRECT: 'direct',
   EXAM: 'exam',

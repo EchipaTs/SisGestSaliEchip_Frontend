@@ -1,3 +1,4 @@
+// Modelele pentru utilizatori
 import { UserRole } from './enums';
 
 export interface User {
@@ -5,26 +6,22 @@ export interface User {
   name: string;
   institutionalEmail: string;
   role: UserRole;
-  department: string | null;
-  office: string | null;
-  groupCode: string | null;
-}
-
-export interface CreateUserRequest {
-  name: string;
-  institutionalEmail: string;
-  password: string;
-  role: UserRole;
   department?: string | null;
   office?: string | null;
   groupCode?: string | null;
 }
 
-export interface UpdateUserRequest {
+// Fiecare rol trimite doar câmpul lui: department, office sau groupCode
+export type RoleFields =
+  | { role: 'teacher'; department: string }
+  | { role: 'secretariat'; office: string }
+  | { role: 'group_leader'; groupCode: string };
+
+interface UserDetails {
   name: string;
   institutionalEmail: string;
-  role: UserRole;
-  department?: string | null;
-  office?: string | null;
-  groupCode?: string | null;
 }
+
+export type CreateUserRequest = UserDetails & { password: string } & RoleFields;
+
+export type UpdateUserRequest = UserDetails & RoleFields;
