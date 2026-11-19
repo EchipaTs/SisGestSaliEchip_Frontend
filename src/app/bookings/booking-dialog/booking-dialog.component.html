@@ -1,0 +1,101 @@
+<div class="modal-backdrop">
+  <form
+    class="modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="booking-title"
+    [formGroup]="form"
+    (ngSubmit)="save()"
+    novalidate
+  >
+    <h2 id="booking-title">
+      {{ isExam() ? 'Cerere de sală pentru examen' : 'Rezervă sala' }}
+    </h2>
+    <p class="muted">
+      Sala {{ room().resource?.name ?? room().resourceId }} · {{ room().capacity }} locuri
+    </p>
+
+    <div class="form-field">
+      <label for="booking-date">Data</label>
+      <input id="booking-date" type="date" formControlName="date" />
+      @if (form.controls.date.touched && form.controls.date.invalid) {
+        <span class="field-error">Alege data.</span>
+      }
+    </div>
+
+    <div class="form-row">
+      <div class="form-field">
+        <label for="booking-start">De la ora</label>
+        <input id="booking-start" type="time" formControlName="startTime" />
+        @if (form.controls.startTime.touched && form.controls.startTime.invalid) {
+          <span class="field-error">Alege ora de început.</span>
+        }
+      </div>
+      <div class="form-field">
+        <label for="booking-end">Până la ora</label>
+        <input id="booking-end" type="time" formControlName="endTime" />
+        @if (form.controls.endTime.touched && form.controls.endTime.invalid) {
+          <span class="field-error">Alege ora de sfârșit.</span>
+        }
+      </div>
+    </div>
+    @if (intervalError()) {
+      <div class="alert alert-error" role="alert">{{ intervalError() }}</div>
+    }
+
+    @if (isExam()) {
+      <div class="form-field">
+        <label for="booking-subject">Materia</label>
+        <input
+          id="booking-subject"
+          formControlName="subject"
+          placeholder="ex: Ingineria Programelor"
+        />
+        @if (form.controls.subject.touched && form.controls.subject.invalid) {
+          <span class="field-error">Materia este obligatorie.</span>
+        }
+      </div>
+
+      <div class="form-row">
+        <div class="form-field">
+          <label for="booking-group">Grupa</label>
+          <input id="booking-group" formControlName="groupCode" placeholder="ex: 3141A" />
+          @if (form.controls.groupCode.touched && form.controls.groupCode.invalid) {
+            <span class="field-error">Grupa este obligatorie.</span>
+          }
+        </div>
+        <div class="form-field">
+          <label for="booking-students">Număr de studenți</label>
+          <input id="booking-students" type="number" formControlName="studentCount" min="1" />
+          @if (form.controls.studentCount.touched && form.controls.studentCount.invalid) {
+            <span class="field-error">
+              Introdu un număr între 1 și {{ room().capacity }} (capacitatea sălii).
+            </span>
+          }
+        </div>
+      </div>
+    } @else {
+      <div class="form-field">
+        <label for="booking-reason">Motiv (opțional)</label>
+        <textarea
+          id="booking-reason"
+          formControlName="reason"
+          rows="2"
+          [maxlength]="maxReasonLength"
+          placeholder="ex: Laborator, consultații"
+        ></textarea>
+      </div>
+    }
+
+    @if (errorMessage()) {
+      <div class="alert alert-error" role="alert">{{ errorMessage() }}</div>
+    }
+
+    <div class="form-actions">
+      <button type="button" class="btn" (click)="cancel()" [disabled]="isSaving()">Anulează</button>
+      <button type="submit" class="btn btn-primary" [disabled]="isSaving()">
+        {{ isSaving() ? 'Se trimite…' : isExam() ? 'TRIMITE CEREREA' : 'REZERVĂ SALA' }}
+      </button>
+    </div>
+  </form>
+</div>
