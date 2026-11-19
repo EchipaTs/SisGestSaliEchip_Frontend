@@ -79,6 +79,13 @@ describe('app routes', () => {
     }
   });
 
+  it('opens the own bookings page for every logged in role', async () => {
+    for (const role of ['teacher', 'group_leader', 'secretariat'] as const) {
+      signIn(role);
+      expect(await open('/my-bookings')).toBe('/my-bookings');
+    }
+  });
+
   it('sends anonymous users to login and remembers the page they wanted', async () => {
     expect(await open('/admin')).toBe('/login?returnUrl=%2Fadmin');
   });

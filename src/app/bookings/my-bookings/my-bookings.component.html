@@ -1,0 +1,69 @@
+<section class="page">
+  <div class="page-header">
+    <h1>{{ title() }}</h1>
+    <a class="btn btn-primary" routerLink="/rooms">
+      {{ isGroupLeader() ? 'Alege o sală pentru examen' : 'Rezervă o sală' }}
+    </a>
+  </div>
+
+  @if (successMessage()) {
+    <div class="alert alert-info" role="status">{{ successMessage() }}</div>
+  }
+
+  @if (isLoading()) {
+    <p class="muted">Se încarcă…</p>
+  } @else if (errorMessage()) {
+    <div class="alert alert-error" role="alert">{{ errorMessage() }}</div>
+    <button type="button" class="btn" (click)="load()">Reîncearcă</button>
+  } @else if (rows().length === 0) {
+    <p class="muted">{{ emptyMessage() }}</p>
+  } @else {
+    <div class="card table-card">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Sala</th>
+            <th>Interval</th>
+            <th>Detalii</th>
+            <th>Stare</th>
+            <th><span class="visually-hidden">Acțiuni</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of rows(); track row.key) {
+            <tr>
+              <td>{{ row.roomName }}</td>
+              <td>{{ row.interval }}</td>
+              <td>
+                {{ row.title }}
+                @if (row.note) {
+                  <div class="muted note">Răspuns secretariat: {{ row.note }}</div>
+                }
+              </td>
+              <td><app-status-badge [status]="row.status" /></td>
+              <td class="actions">
+                @if (row.cancellableId !== null) {
+                  <button type="button" class="btn btn-small" (click)="askCancel(row)">
+                    Anulează
+                  </button>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>
+
+@if (rowToCancel(); as row) {
+  <app-confirm-dialog
+    title="Anulezi rezervarea?"
+    [message]="'Rezervarea sălii ' + row.roomName + ' din ' + row.interval + ' va fi anulată.'"
+    confirmLabel="DA, ANULEAZĂ"
+    [busy]="isCancelling()"
+    [errorMessage]="cancelError()"
+    (confirmed)="confirmCancel()"
+    (cancelled)="closeCancelDialog()"
+  />
+}

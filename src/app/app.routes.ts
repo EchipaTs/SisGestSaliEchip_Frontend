@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { AdminDashboardComponent } from './admin/admin-dashboard/admin-dashboard.component';
 import { LoginComponent } from './auth/login/login.component';
+import { MyBookingsComponent } from './bookings/my-bookings/my-bookings.component';
 import { RoomCalendarComponent } from './bookings/room-calendar/room-calendar.component';
 import { authGuard, guestGuard, homeGuard, roleGuard } from './guards/auth.guard';
 import { MainLayoutComponent } from './layout/main-layout/main-layout.component';
@@ -26,6 +27,7 @@ export const routes: Routes = [
       { path: 'rooms', component: RoomsCatalogComponent, title: 'Săli' },
       { path: 'rooms/:id', component: RoomDetailsComponent, title: 'Detalii sală' },
       { path: 'rooms/:id/calendar', component: RoomCalendarComponent, title: 'Calendar sală' },
+      { path: 'my-bookings', component: MyBookingsComponent, title: 'Rezervările mele' },
       {
         path: 'users',
         component: UsersListComponent,
