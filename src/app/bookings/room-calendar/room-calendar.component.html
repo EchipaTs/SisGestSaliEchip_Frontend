@@ -1,0 +1,79 @@
+<section class="page">
+  <a class="back-link" [routerLink]="['/rooms', id()]">← Înapoi la detaliile sălii</a>
+
+  @if (isLoadingRoom()) {
+    <p class="muted">Se încarcă sala…</p>
+  } @else {
+    @if (room(); as room) {
+      <div class="page-header">
+        <div>
+          <h1>Calendar – {{ roomName() }}</h1>
+          <p class="muted">Corp {{ room.building }} · {{ room.capacity }} locuri</p>
+        </div>
+        @if (bookingMode() !== null && isActive()) {
+          <button type="button" class="btn btn-primary" (click)="isBooking.set(true)">
+            {{ bookingLabel() }}
+          </button>
+        }
+      </div>
+
+      @if (!isActive()) {
+        <div class="alert alert-info">Sala este indisponibilă și nu poate fi rezervată.</div>
+      }
+      @if (successMessage()) {
+        <div class="alert alert-info" role="status">{{ successMessage() }}</div>
+      }
+
+      <div class="week-nav">
+        <button type="button" class="btn btn-small" (click)="moveWeek(-1)">
+          ← Săptămâna trecută
+        </button>
+        <strong class="week-label">{{ weekLabel() }}</strong>
+        <button type="button" class="btn btn-small" (click)="goToCurrentWeek()">Azi</button>
+        <button type="button" class="btn btn-small" (click)="moveWeek(1)">
+          Săptămâna viitoare →
+        </button>
+      </div>
+
+      @if (weekError()) {
+        <div class="alert alert-error" role="alert">{{ weekError() }}</div>
+        <button type="button" class="btn" (click)="loadWeek()">Reîncearcă</button>
+      } @else if (isLoadingWeek()) {
+        <p class="muted">Se încarcă rezervările…</p>
+      } @else {
+        <div class="week">
+          @for (day of days(); track day.label) {
+            <section class="card day" [class.today]="day.isToday">
+              <h2>
+                {{ day.name }} <span class="muted">{{ day.label }}</span>
+              </h2>
+              @for (entry of day.entries; track entry.reservationId) {
+                <div class="entry" [class.exam]="entry.type === 'exam'">
+                  <strong>{{ entry.timeLabel }}</strong>
+                  <span>{{ entry.title }}</span>
+                  <span class="muted">{{ entry.detail }}</span>
+                </div>
+              } @empty {
+                <p class="muted free">Liberă</p>
+              }
+            </section>
+          }
+        </div>
+      }
+    } @else {
+      <div class="alert alert-error" role="alert">{{ roomError() }}</div>
+      <button type="button" class="btn" (click)="loadRoom()">Reîncearcă</button>
+    }
+  }
+</section>
+
+@if (isBooking() && room(); as room) {
+  @if (bookingMode(); as mode) {
+    <app-booking-dialog
+      [room]="room"
+      [mode]="mode"
+      (saved)="onBooked()"
+      (cancelled)="isBooking.set(false)"
+    />
+  }
+}

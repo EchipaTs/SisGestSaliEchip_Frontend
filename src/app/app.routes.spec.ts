@@ -2,7 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { computed, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { Router, provideRouter } from '@angular/router';
+import { Router, provideRouter, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { of } from 'rxjs';
 import { UserRole } from './models/enums';
@@ -43,7 +43,7 @@ describe('app routes', () => {
     signIn(null);
     TestBed.configureTestingModule({
       providers: [
-        provideRouter(routes),
+        provideRouter(routes, withComponentInputBinding()),
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: AuthService, useValue: fakeAuthService },
@@ -70,6 +70,13 @@ describe('app routes', () => {
   it('keeps the admin panel closed to teachers and group leaders', async () => {
     signIn('teacher');
     expect(await open('/admin')).toBe('/rooms');
+  });
+
+  it('opens the calendar of a room for every logged in role', async () => {
+    for (const role of ['teacher', 'group_leader', 'secretariat'] as const) {
+      signIn(role);
+      expect(await open('/rooms/3/calendar')).toBe('/rooms/3/calendar');
+    }
   });
 
   it('sends anonymous users to login and remembers the page they wanted', async () => {

@@ -46,6 +46,12 @@ describe('RoomDetailsComponent', () => {
     expect(element.textContent).toContain('Corp C');
   });
 
+  it('links to the calendar of the room', async () => {
+    const element = await setup('3');
+    const link = element.querySelector<HTMLAnchorElement>('a[href="/rooms/3/calendar"]');
+    expect(link?.textContent).toContain('Deschide calendarul');
+  });
+
   it('does not call the backend for an invalid id', async () => {
     const element = await setup('abc');
     expect(roomsService.getById).not.toHaveBeenCalled();

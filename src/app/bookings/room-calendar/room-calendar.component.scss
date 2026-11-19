@@ -1,0 +1,73 @@
+.back-link {
+  display: inline-block;
+  margin-bottom: 1rem;
+  color: var(--color-text);
+}
+
+.week-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.week-label {
+  min-width: 11rem;
+  text-align: center;
+}
+
+.week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.day {
+  padding: 0.75rem;
+
+  h2 {
+    display: flex;
+    flex-direction: column;
+    font-size: 0.95rem;
+    margin-bottom: 0.5rem;
+  }
+
+  &.today {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 1px var(--color-primary);
+  }
+}
+
+.entry {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  padding: 0.4rem 0.5rem;
+  margin-bottom: 0.5rem;
+  border-left: 3px solid var(--color-primary);
+  border-radius: 4px;
+  background: var(--color-background);
+  font-size: 0.85rem;
+
+  &.exam {
+    border-left-color: #2563eb;
+  }
+}
+
+.free {
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+@media (width <= 1100px) {
+  .week {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (width <= 600px) {
+  .week {
+    grid-template-columns: 1fr;
+  }
+}
