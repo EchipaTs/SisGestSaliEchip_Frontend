@@ -1,5 +1,6 @@
 // Calculele afișate în panoul de administrare
-import { USER_ROLE_VALUES, UserRole } from '../models/enums';
+import { RESERVATION_STATUS, USER_ROLE_VALUES, UserRole } from '../models/enums';
+import { ExamRequest } from '../models/exam-request.model';
 import { Room } from '../models/room.model';
 import { User } from '../models/user.model';
 import { distinctBuildings } from '../rooms/room-filters';
@@ -17,6 +18,13 @@ export interface RoomSummary {
   totalCapacity: number;
 }
 
+export interface ExamRequestSummary {
+  total: number;
+  pending: number;
+  approved: number;
+  rejected: number;
+}
+
 export function countUsersByRole(users: readonly User[]): RoleCount[] {
   return USER_ROLE_VALUES.map((role) => ({
     role,
@@ -32,5 +40,15 @@ export function summarizeRooms(rooms: readonly Room[]): RoomSummary {
     inactive: rooms.length - active,
     buildings: distinctBuildings(rooms).length,
     totalCapacity: rooms.reduce((sum, room) => sum + room.capacity, 0),
+  };
+}
+
+export function summarizeExamRequests(requests: readonly ExamRequest[]): ExamRequestSummary {
+  const count = (state: string): number => requests.filter((r) => r.state === state).length;
+  return {
+    total: requests.length,
+    pending: count(RESERVATION_STATUS.PENDING),
+    approved: count(RESERVATION_STATUS.APPROVED),
+    rejected: count(RESERVATION_STATUS.REJECTED),
   };
 }

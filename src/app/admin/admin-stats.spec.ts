@@ -1,6 +1,7 @@
+import { ExamRequest } from '../models/exam-request.model';
 import { Room } from '../models/room.model';
 import { User } from '../models/user.model';
-import { countUsersByRole, summarizeRooms } from './admin-stats';
+import { countUsersByRole, summarizeExamRequests, summarizeRooms } from './admin-stats';
 
 function room(resourceId: number, building: string, capacity: number, isActive?: boolean): Room {
   return {
@@ -8,6 +9,21 @@ function room(resourceId: number, building: string, capacity: number, isActive?:
     building,
     capacity,
     resource: isActive === undefined ? null : { resourceId, name: `S${resourceId}`, isActive },
+  };
+}
+
+function examRequest(examRequestId: number, state: ExamRequest['state']): ExamRequest {
+  return {
+    examRequestId,
+    groupLeaderUserId: 5,
+    roomId: 1,
+    subject: 'Ingineria Programelor',
+    groupCode: '3141A',
+    studentCount: 28,
+    startTime: '2026-12-10T09:00:00',
+    endTime: '2026-12-10T11:00:00',
+    state,
+    createdAt: '2026-11-19T08:00:00',
   };
 }
 
@@ -52,5 +68,17 @@ describe('admin stats', () => {
       totalCapacity: 0,
     });
     expect(countUsersByRole([]).every((item) => item.count === 0)).toBeTrue();
+  });
+
+  it('counts the exam requests by state', () => {
+    const summary = summarizeExamRequests([
+      examRequest(1, 'pending'),
+      examRequest(2, 'pending'),
+      examRequest(3, 'approved'),
+      examRequest(4, 'rejected'),
+    ]);
+
+    expect(summary).toEqual({ total: 4, pending: 2, approved: 1, rejected: 1 });
+    expect(summarizeExamRequests([])).toEqual({ total: 0, pending: 0, approved: 0, rejected: 0 });
   });
 });

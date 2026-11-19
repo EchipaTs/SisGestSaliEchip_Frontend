@@ -61,6 +61,26 @@
         </ul>
         <a routerLink="/rooms">Vezi catalogul de săli</a>
       </article>
+
+      <article class="card summary-card">
+        <h2>Cereri de examen</h2>
+        <p class="summary-total">{{ requestSummary().pending }}</p>
+        <ul class="summary-list">
+          <li>
+            <span>În așteptare</span>
+            <strong>{{ requestSummary().pending }}</strong>
+          </li>
+          <li>
+            <span>Aprobate</span>
+            <strong>{{ requestSummary().approved }}</strong>
+          </li>
+          <li>
+            <span>Respinse</span>
+            <strong>{{ requestSummary().rejected }}</strong>
+          </li>
+        </ul>
+        <a routerLink="/manage-requests">Vezi cererile de examen</a>
+      </article>
     </div>
   }
 </section>

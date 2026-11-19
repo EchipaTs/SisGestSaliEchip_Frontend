@@ -2,9 +2,11 @@ import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
+import { ExamRequest } from '../../models/exam-request.model';
 import { Room } from '../../models/room.model';
 import { User } from '../../models/user.model';
 import { AuthService } from '../../services/auth.service';
+import { ExamRequestsService } from '../../services/exam-requests.service';
 import { RoomsService } from '../../services/rooms.service';
 import { UsersService } from '../../services/users.service';
 import { AdminDashboardComponent } from './admin-dashboard.component';
@@ -30,17 +32,44 @@ const ROOMS: Room[] = [
   },
 ];
 
+function examRequest(examRequestId: number, state: ExamRequest['state']): ExamRequest {
+  return {
+    examRequestId,
+    groupLeaderUserId: 5,
+    roomId: 1,
+    subject: 'Ingineria Programelor',
+    groupCode: '3141A',
+    studentCount: 28,
+    startTime: '2026-12-10T09:00:00',
+    endTime: '2026-12-10T11:00:00',
+    state,
+    createdAt: '2026-11-19T08:00:00',
+  };
+}
+
+const EXAM_REQUESTS: ExamRequest[] = [
+  examRequest(1, 'pending'),
+  examRequest(2, 'pending'),
+  examRequest(3, 'approved'),
+  examRequest(4, 'rejected'),
+];
+
 describe('AdminDashboardComponent', () => {
   let fixture: ComponentFixture<AdminDashboardComponent>;
   let usersService: jasmine.SpyObj<UsersService>;
   let roomsService: jasmine.SpyObj<RoomsService>;
+  let examRequestsService: jasmine.SpyObj<ExamRequestsService>;
   let element: HTMLElement;
 
   beforeEach(async () => {
     usersService = jasmine.createSpyObj<UsersService>('UsersService', ['getAll']);
     roomsService = jasmine.createSpyObj<RoomsService>('RoomsService', ['getAll']);
+    examRequestsService = jasmine.createSpyObj<ExamRequestsService>('ExamRequestsService', [
+      'getAll',
+    ]);
     usersService.getAll.and.returnValue(of(USERS));
     roomsService.getAll.and.returnValue(of(ROOMS));
+    examRequestsService.getAll.and.returnValue(of(EXAM_REQUESTS));
 
     await TestBed.configureTestingModule({
       imports: [AdminDashboardComponent],
@@ -48,6 +77,7 @@ describe('AdminDashboardComponent', () => {
         provideRouter([]),
         { provide: UsersService, useValue: usersService },
         { provide: RoomsService, useValue: roomsService },
+        { provide: ExamRequestsService, useValue: examRequestsService },
         { provide: AuthService, useValue: { currentUser: signal(USERS[0]) } },
       ],
     }).compileComponents();
@@ -94,10 +124,18 @@ describe('AdminDashboardComponent', () => {
     expect(rowValue('Săli', 'Locuri în total')).toBe('140');
   });
 
-  it('links to the users and rooms pages', () => {
+  it('shows how many exam requests wait for an answer', () => {
+    expect(total('Cereri de examen')).toBe('2');
+    expect(rowValue('Cereri de examen', 'În așteptare')).toBe('2');
+    expect(rowValue('Cereri de examen', 'Aprobate')).toBe('1');
+    expect(rowValue('Cereri de examen', 'Respinse')).toBe('1');
+  });
+
+  it('links to the users, rooms and exam requests pages', () => {
     const links = [...element.querySelectorAll('a')].map((link) => link.getAttribute('href'));
     expect(links).toContain('/users');
     expect(links).toContain('/rooms');
+    expect(links).toContain('/manage-requests');
   });
 
   it('shows the error and loads again on retry', () => {
