@@ -12,6 +12,7 @@ interface NavItem {
 }
 
 const NAV_ITEMS: readonly NavItem[] = [
+  { label: 'Panou', route: '/admin', roles: [USER_ROLE.SECRETARIAT] },
   { label: 'Săli', route: '/rooms', roles: USER_ROLE_VALUES },
   { label: 'Utilizatori', route: '/users', roles: [USER_ROLE.SECRETARIAT] },
 ];

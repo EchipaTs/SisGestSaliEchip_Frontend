@@ -1,0 +1,49 @@
+import { signal } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { UserRole } from '../../models/enums';
+import { User } from '../../models/user.model';
+import { AuthService } from '../../services/auth.service';
+import { MainLayoutComponent } from './main-layout.component';
+
+describe('MainLayoutComponent', () => {
+  let fixture: ComponentFixture<MainLayoutComponent>;
+
+  function setup(role: UserRole): void {
+    const user: User = { userId: 1, name: 'Ion Popescu', institutionalEmail: 'ion@usv.ro', role };
+    TestBed.configureTestingModule({
+      imports: [MainLayoutComponent],
+      providers: [
+        provideRouter([]),
+        {
+          provide: AuthService,
+          useValue: { currentUser: signal(user), role: signal(role), logout: jasmine.createSpy() },
+        },
+      ],
+    });
+    fixture = TestBed.createComponent(MainLayoutComponent);
+    fixture.detectChanges();
+  }
+
+  function menuLabels(): string[] {
+    const links = (fixture.nativeElement as HTMLElement).querySelectorAll('.nav-links a');
+    return [...links].map((link) => link.textContent?.trim() ?? '');
+  }
+
+  it('shows the admin panel and the users page to the secretariat', () => {
+    setup('secretariat');
+    expect(menuLabels()).toEqual(['Panou', 'Săli', 'Utilizatori']);
+  });
+
+  it('shows only the rooms page to teachers and group leaders', () => {
+    setup('teacher');
+    expect(menuLabels()).toEqual(['Săli']);
+  });
+
+  it('shows the initials and the role of the logged-in user', () => {
+    setup('group_leader');
+    const text = (fixture.nativeElement as HTMLElement).textContent;
+    expect(text).toContain('IP');
+    expect(text).toContain('[ȘEF GRUPĂ]');
+  });
+});
