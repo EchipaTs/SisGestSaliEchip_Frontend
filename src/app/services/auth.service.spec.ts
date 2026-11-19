@@ -137,10 +137,13 @@ describe('AuthService', () => {
     it('shares one request between callers that restore at the same time', () => {
       sessionStorage.setItem(STORAGE_KEY, '2');
       createService();
-      service.restoreSession().subscribe();
-      service.restoreSession().subscribe();
+      const results: (User | null)[] = [];
+      service.restoreSession().subscribe((user) => results.push(user));
+      service.restoreSession().subscribe((user) => results.push(user));
 
       http.expectOne(`${environment.apiUrl}/users/2`).flush(teacher);
+
+      expect(results).toEqual([teacher, teacher]);
     });
 
     it('does not ask the server again once the user is known', () => {
