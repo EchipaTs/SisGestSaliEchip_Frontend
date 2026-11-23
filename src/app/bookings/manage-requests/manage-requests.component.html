@@ -1,0 +1,100 @@
+<section class="page">
+  <div class="page-header">
+    <div>
+      <h1>Cereri de examen</h1>
+      <p class="muted">{{ pendingCount() }} în așteptare</p>
+    </div>
+    <div class="filter" role="group" aria-label="Filtrare cereri">
+      <button
+        type="button"
+        class="btn btn-small"
+        [class.btn-primary]="onlyPending()"
+        (click)="onlyPending.set(true)"
+      >
+        În așteptare
+      </button>
+      <button
+        type="button"
+        class="btn btn-small"
+        [class.btn-primary]="!onlyPending()"
+        (click)="onlyPending.set(false)"
+      >
+        Toate
+      </button>
+    </div>
+  </div>
+
+  @if (successMessage()) {
+    <div class="alert alert-info" role="status">{{ successMessage() }}</div>
+  }
+
+  @if (isLoading()) {
+    <p class="muted">Se încarcă cererile…</p>
+  } @else if (errorMessage()) {
+    <div class="alert alert-error" role="alert">{{ errorMessage() }}</div>
+    <button type="button" class="btn" (click)="load()">Reîncearcă</button>
+  } @else if (rows().length === 0) {
+    <p class="muted">
+      {{ onlyPending() ? 'Nu există cereri în așteptare.' : 'Nu există nicio cerere.' }}
+    </p>
+  } @else {
+    <div class="card table-card">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Examen</th>
+            <th>Solicitant</th>
+            <th>Sala</th>
+            <th>Interval</th>
+            <th>Stare</th>
+            <th><span class="visually-hidden">Acțiuni</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of rows(); track row.request.examRequestId) {
+            <tr>
+              <td>
+                <strong>{{ row.request.subject }}</strong>
+                <div class="muted small">
+                  Grupa {{ row.request.groupCode }} · {{ row.request.studentCount }} studenți
+                </div>
+              </td>
+              <td>{{ row.leaderName }}</td>
+              <td>{{ row.roomName }}</td>
+              <td>{{ row.interval }}</td>
+              <td>
+                <app-status-badge [status]="row.request.state" />
+                @if (row.request.comment) {
+                  <div class="muted small">{{ row.request.comment }}</div>
+                }
+              </td>
+              <td class="actions">
+                @if (row.isPending) {
+                  <button
+                    type="button"
+                    class="btn btn-small btn-primary"
+                    (click)="askReview(row, true)"
+                  >
+                    Aprobă
+                  </button>
+                  <button type="button" class="btn btn-small" (click)="askReview(row, false)">
+                    Respinge
+                  </button>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>
+
+@if (review(); as current) {
+  <app-request-review-dialog
+    [row]="current.row"
+    [approve]="current.approve"
+    (reviewed)="onReviewed(current.approve)"
+    (cancelled)="review.set(null)"
+  />
+}

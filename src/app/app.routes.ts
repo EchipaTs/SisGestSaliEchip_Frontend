@@ -1,9 +1,14 @@
 import { Routes } from '@angular/router';
+import { AdminDashboardComponent } from './admin/admin-dashboard/admin-dashboard.component';
 import { LoginComponent } from './auth/login/login.component';
-import { authGuard, guestGuard, roleGuard } from './guards/auth.guard';
+import { ManageRequestsComponent } from './bookings/manage-requests/manage-requests.component';
+import { MyBookingsComponent } from './bookings/my-bookings/my-bookings.component';
+import { RoomCalendarComponent } from './bookings/room-calendar/room-calendar.component';
+import { authGuard, guestGuard, homeGuard, roleGuard } from './guards/auth.guard';
 import { MainLayoutComponent } from './layout/main-layout/main-layout.component';
 import { UsersListComponent } from './users/users-list/users-list.component';
 import { USER_ROLE } from './models/enums';
+import { ProfileComponent } from './profile/profile.component';
 import { RoomDetailsComponent } from './rooms/room-details/room-details.component';
 import { RoomsCatalogComponent } from './rooms/rooms-catalog/rooms-catalog.component';
 
@@ -14,9 +19,24 @@ export const routes: Routes = [
     component: MainLayoutComponent,
     canActivate: [authGuard],
     children: [
-      { path: '', redirectTo: 'rooms', pathMatch: 'full' },
+      { path: '', pathMatch: 'full', canActivate: [homeGuard], children: [] },
+      {
+        path: 'admin',
+        component: AdminDashboardComponent,
+        canActivate: [roleGuard(USER_ROLE.SECRETARIAT)],
+        title: 'Panou de administrare',
+      },
       { path: 'rooms', component: RoomsCatalogComponent, title: 'Săli' },
       { path: 'rooms/:id', component: RoomDetailsComponent, title: 'Detalii sală' },
+      { path: 'rooms/:id/calendar', component: RoomCalendarComponent, title: 'Calendar sală' },
+      { path: 'my-bookings', component: MyBookingsComponent, title: 'Rezervările mele' },
+      { path: 'profile', component: ProfileComponent, title: 'Profilul meu' },
+      {
+        path: 'manage-requests',
+        component: ManageRequestsComponent,
+        canActivate: [roleGuard(USER_ROLE.SECRETARIAT)],
+        title: 'Cereri de examen',
+      },
       {
         path: 'users',
         component: UsersListComponent,

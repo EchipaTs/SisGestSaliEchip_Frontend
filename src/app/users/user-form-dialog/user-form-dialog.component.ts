@@ -1,12 +1,21 @@
 // Fereastra de adăugare și editare a unui utilizator
 import { Component, OnInit, computed, inject, input, output, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Observable } from 'rxjs';
-import { USER_ROLE_LABELS, USER_ROLE_VALUES, UserRole, isUserRole } from '../../models/enums';
+import {
+  USER_ROLE_EXTRA_FIELD,
+  USER_ROLE_EXTRA_FIELD_LABELS,
+  USER_ROLE_LABELS,
+  USER_ROLE_VALUES,
+  UserRole,
+  isUserRole,
+} from '../../models/enums';
 import { User } from '../../models/user.model';
 import { UsersService } from '../../services/users.service';
 import { getErrorMessage } from '../../shared/error-message';
-import { institutionalEmailValidator } from '../../shared/validators';
+import { institutionalEmailValidator, notBlankValidator } from '../../shared/validators';
+import { buildRoleFields, getRoleFieldValue } from '../role-fields';
 
 const MAX_NAME_LENGTH = 100;
 const MIN_PASSWORD_LENGTH = 8;
@@ -30,6 +39,7 @@ export class UserFormDialogComponent implements OnInit {
   readonly isEditMode = computed(() => this.user() !== null);
   readonly errorMessage = signal('');
   readonly isSaving = signal(false);
+  readonly selectedRole = signal<UserRole | ''>('');
 
   readonly roles = USER_ROLE_VALUES;
   readonly roleLabels = USER_ROLE_LABELS;
@@ -41,7 +51,21 @@ export class UserFormDialogComponent implements OnInit {
     institutionalEmail: ['', [Validators.required, institutionalEmailValidator]],
     password: ['', [Validators.required, Validators.minLength(MIN_PASSWORD_LENGTH)]],
     role: this.formBuilder.nonNullable.control<UserRole | ''>('', Validators.required),
+    roleDetail: ['', notBlankValidator],
   });
+
+  // Eticheta câmpului suplimentar: departament, birou sau cod grupă, după rolul ales
+  readonly roleDetailLabel = computed(() => {
+    const role = this.selectedRole();
+    return isUserRole(role) ? USER_ROLE_EXTRA_FIELD_LABELS[USER_ROLE_EXTRA_FIELD[role]] : '';
+  });
+
+  constructor() {
+    this.form.controls.role.valueChanges.pipe(takeUntilDestroyed()).subscribe((role) => {
+      this.selectedRole.set(role);
+      this.form.controls.roleDetail.reset(this.initialRoleDetail(role));
+    });
+  }
 
   ngOnInit(): void {
     const user = this.user();
@@ -94,6 +118,7 @@ export class UserFormDialogComponent implements OnInit {
     const value = this.form.getRawValue();
     const name = value.name.trim();
     const institutionalEmail = value.institutionalEmail.trim().toLowerCase();
+    const roleFields = buildRoleFields(role, value.roleDetail.trim());
     const user = this.user();
 
     if (user === null) {
@@ -101,9 +126,15 @@ export class UserFormDialogComponent implements OnInit {
         name,
         institutionalEmail,
         password: value.password,
-        role,
+        ...roleFields,
       });
     }
-    return this.usersService.update(user.userId, { name, institutionalEmail, role });
+    return this.usersService.update(user.userId, { name, institutionalEmail, ...roleFields });
+  }
+
+  // La editare, rolul inițial își păstrează valoarea; la un rol nou câmpul începe gol
+  private initialRoleDetail(role: UserRole | ''): string {
+    const user = this.user();
+    return user !== null && user.role === role ? getRoleFieldValue(user) : '';
   }
 }

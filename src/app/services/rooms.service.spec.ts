@@ -1,67 +1,95 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { environment } from '../../environments/environment';
 import { Room } from '../models/room.model';
 import { RoomsService } from './rooms.service';
 
 describe('RoomsService', () => {
+  const baseUrl = `${environment.apiUrl}/rooms`;
+  const room: Room = {
+    resourceId: 3,
+    capacity: 40,
+    building: 'C',
+    resource: { resourceId: 3, name: 'C101', description: null, isActive: true },
+  };
+
   let service: RoomsService;
+  let http: HttpTestingController;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({});
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
     service = TestBed.inject(RoomsService);
+    http = TestBed.inject(HttpTestingController);
   });
 
-  function allRooms(): Room[] {
-    let rooms: Room[] = [];
-    service.getAll().subscribe((result) => (rooms = result));
-    return rooms;
-  }
+  afterEach(() => http.verify());
 
-  it('creates a room with a new id and lists it', () => {
-    const before = allRooms().length;
-    let created: Room | undefined;
-    service
-      .create({ capacity: 35, building: 'D', resource: { name: 'D105' } })
-      .subscribe((room) => (created = room));
+  it('loads all rooms with GET /rooms', () => {
+    let result: Room[] = [];
+    service.getAll().subscribe((rooms) => (result = rooms));
 
-    expect(created?.resource?.name).toBe('D105');
-    expect(allRooms().length).toBe(before + 1);
+    const request = http.expectOne(baseUrl);
+    expect(request.request.method).toBe('GET');
+    request.flush([room]);
+
+    expect(result).toEqual([room]);
   });
 
-  it('rejects a duplicate room name', () => {
-    let error = '';
-    service
-      .create({ capacity: 10, building: 'C', resource: { name: 'c101' } })
-      .subscribe({ error: (err: Error) => (error = err.message) });
+  it('loads one room with GET /rooms/{id}', () => {
+    let result: Room | undefined;
+    service.getById(3).subscribe((value) => (result = value));
 
-    expect(error).toBe('Există deja o sală cu acest nume.');
+    const request = http.expectOne(`${baseUrl}/3`);
+    expect(request.request.method).toBe('GET');
+    request.flush(room);
+
+    expect(result).toEqual(room);
   });
 
-  it('updates only the capacity and the building', () => {
-    const room = allRooms()[0];
-    let updated: Room | undefined;
-    service
-      .update(room.resourceId, {
-        resourceId: room.resourceId,
-        capacity: 99,
-        building: 'Z',
-        resource: { ...room.resource!, name: 'Alt nume' },
-      })
-      .subscribe((result) => (updated = result));
+  it('creates a room with POST /rooms', () => {
+    const body = { capacity: 35, building: 'D', resource: { name: 'D105' } };
+    service.create(body).subscribe();
 
-    expect(updated?.capacity).toBe(99);
-    expect(updated?.building).toBe('Z');
-    expect(updated?.resource?.name).toBe(room.resource?.name);
+    const request = http.expectOne(baseUrl);
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual(body);
+    request.flush(room);
   });
 
-  it('reports a missing room', () => {
-    let error = '';
-    service.getById(999).subscribe({ error: (err: Error) => (error = err.message) });
-    expect(error).toBe('Sala nu a fost găsită.');
+  it('updates a room with PUT /rooms/{id}', () => {
+    const body = {
+      resourceId: 3,
+      capacity: 99,
+      building: 'Z',
+      resource: { resourceId: 3, name: 'C101', description: null, isActive: true },
+    };
+    service.update(3, body).subscribe();
+
+    const request = http.expectOne(`${baseUrl}/3`);
+    expect(request.request.method).toBe('PUT');
+    expect(request.request.body).toEqual(body);
+    request.flush({ ...room, capacity: 99, building: 'Z' });
   });
 
-  it('deletes a room', () => {
-    const room = allRooms()[0];
-    service.delete(room.resourceId).subscribe();
-    expect(allRooms().some((item) => item.resourceId === room.resourceId)).toBeFalse();
+  it('deletes a room with DELETE /rooms/{id}', () => {
+    service.delete(3).subscribe();
+
+    const request = http.expectOne(`${baseUrl}/3`);
+    expect(request.request.method).toBe('DELETE');
+    request.flush(null);
+  });
+
+  it('passes the backend error on to the caller', () => {
+    let status = 0;
+    service.getById(999).subscribe({ error: (err: { status: number }) => (status = err.status) });
+
+    http
+      .expectOne(`${baseUrl}/999`)
+      .flush('Sala nu există.', { status: 404, statusText: 'Not Found' });
+
+    expect(status).toBe(404);
   });
 });

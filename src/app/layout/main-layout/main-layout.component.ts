@@ -12,7 +12,15 @@ interface NavItem {
 }
 
 const NAV_ITEMS: readonly NavItem[] = [
+  { label: 'Panou', route: '/admin', roles: [USER_ROLE.SECRETARIAT] },
   { label: 'Săli', route: '/rooms', roles: USER_ROLE_VALUES },
+  {
+    label: 'Rezervările mele',
+    route: '/my-bookings',
+    roles: [USER_ROLE.TEACHER, USER_ROLE.SECRETARIAT],
+  },
+  { label: 'Cererile mele', route: '/my-bookings', roles: [USER_ROLE.GROUP_LEADER] },
+  { label: 'Cereri examen', route: '/manage-requests', roles: [USER_ROLE.SECRETARIAT] },
   { label: 'Utilizatori', route: '/users', roles: [USER_ROLE.SECRETARIAT] },
 ];
 

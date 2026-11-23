@@ -1,5 +1,5 @@
 import { FormControl } from '@angular/forms';
-import { institutionalEmailValidator, isInstitutionalEmail } from './validators';
+import { institutionalEmailValidator, isInstitutionalEmail, notBlankValidator } from './validators';
 
 describe('isInstitutionalEmail', () => {
   it('accepts staff and student addresses', () => {
@@ -32,5 +32,17 @@ describe('institutionalEmailValidator', () => {
 
   it('accepts institutional emails', () => {
     expect(institutionalEmailValidator(new FormControl('ion@usv.ro'))).toBeNull();
+  });
+});
+
+describe('notBlankValidator', () => {
+  it('flags empty and whitespace-only values', () => {
+    expect(notBlankValidator(new FormControl(''))).toEqual({ notBlank: true });
+    expect(notBlankValidator(new FormControl('   '))).toEqual({ notBlank: true });
+    expect(notBlankValidator(new FormControl(null))).toEqual({ notBlank: true });
+  });
+
+  it('accepts text with at least one visible character', () => {
+    expect(notBlankValidator(new FormControl(' Informatică '))).toBeNull();
   });
 });

@@ -1,59 +1,112 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { environment } from '../../environments/environment';
 import { User } from '../models/user.model';
 import { UsersService } from './users.service';
 
 describe('UsersService', () => {
+  const baseUrl = `${environment.apiUrl}/users`;
+  const teacher: User = {
+    userId: 2,
+    name: 'Ion Popescu',
+    institutionalEmail: 'ion.popescu@usv.ro',
+    role: 'teacher',
+    department: 'Informatică',
+  };
+
   let service: UsersService;
+  let http: HttpTestingController;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({});
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
     service = TestBed.inject(UsersService);
+    http = TestBed.inject(HttpTestingController);
   });
 
-  it('creates a user without storing the password', () => {
-    let created: User | undefined;
-    service
-      .create({
-        name: 'Dan Lupu',
-        institutionalEmail: 'dan.lupu@usv.ro',
-        password: 'parola123',
-        role: 'teacher',
-      })
-      .subscribe((user) => (created = user));
+  afterEach(() => http.verify());
 
-    expect(created?.userId).toBeGreaterThan(0);
-    expect(Object.keys(created ?? {})).not.toContain('password');
+  it('loads all users with GET /users', () => {
+    let result: User[] = [];
+    service.getAll().subscribe((users) => (result = users));
+
+    const request = http.expectOne(baseUrl);
+    expect(request.request.method).toBe('GET');
+    request.flush([teacher]);
+
+    expect(result).toEqual([teacher]);
   });
 
-  it('rejects an email that is already used, ignoring case', () => {
-    let error = '';
+  it('loads one user with GET /users/{id}', () => {
+    let result: User | undefined;
+    service.getById(2).subscribe((user) => (result = user));
+
+    const request = http.expectOne(`${baseUrl}/2`);
+    expect(request.request.method).toBe('GET');
+    request.flush(teacher);
+
+    expect(result).toEqual(teacher);
+  });
+
+  it('creates a user with POST /users, sending the password and the role field', () => {
+    const body = {
+      name: 'Dan Lupu',
+      institutionalEmail: 'dan.lupu@usv.ro',
+      password: 'parola123',
+      role: 'teacher' as const,
+      department: 'Matematică',
+    };
+    service.create(body).subscribe();
+
+    const request = http.expectOne(baseUrl);
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual(body);
+    request.flush({ ...teacher, userId: 9, name: 'Dan Lupu' });
+  });
+
+  it('updates a user with PUT /users/{id} without a password', () => {
+    const body = {
+      name: 'Ion P.',
+      institutionalEmail: 'ion.popescu@usv.ro',
+      role: 'group_leader' as const,
+      groupCode: '3141A',
+    };
+    service.update(2, body).subscribe();
+
+    const request = http.expectOne(`${baseUrl}/2`);
+    expect(request.request.method).toBe('PUT');
+    expect(Object.keys(request.request.body as object)).not.toContain('password');
+    expect(request.request.body).toEqual(body);
+    request.flush({ ...teacher, ...body });
+  });
+
+  it('deletes a user with DELETE /users/{id}', () => {
+    service.delete(2).subscribe();
+
+    const request = http.expectOne(`${baseUrl}/2`);
+    expect(request.request.method).toBe('DELETE');
+    request.flush(null);
+  });
+
+  it('passes the duplicate-email error on to the caller', () => {
+    let message = '';
     service
       .create({
         name: 'Copie',
-        institutionalEmail: 'PROFESOR@usv.ro',
+        institutionalEmail: 'ion.popescu@usv.ro',
         password: 'parola123',
-        role: 'teacher',
+        role: 'secretariat',
+        office: 'Birou 12',
       })
-      .subscribe({ error: (err: Error) => (error = err.message) });
+      .subscribe({ error: (err: { error: string }) => (message = err.error) });
 
-    expect(error).toBe('Există deja un utilizator cu acest email.');
-  });
+    http.expectOne(baseUrl).flush('Există deja un utilizator cu acest email.', {
+      status: 400,
+      statusText: 'Bad Request',
+    });
 
-  it('lets a user keep their own email when updating', () => {
-    let updated: User | undefined;
-    service
-      .update(2, { name: 'Ion P.', institutionalEmail: 'profesor@usv.ro', role: 'teacher' })
-      .subscribe((user) => (updated = user));
-
-    expect(updated?.name).toBe('Ion P.');
-  });
-
-  it("does not allow taking another user's email", () => {
-    let error = '';
-    service
-      .update(2, { name: 'Ion', institutionalEmail: 'secretariat@usv.ro', role: 'teacher' })
-      .subscribe({ error: (err: Error) => (error = err.message) });
-
-    expect(error).toBe('Există deja un utilizator cu acest email.');
+    expect(message).toBe('Există deja un utilizator cu acest email.');
   });
 });

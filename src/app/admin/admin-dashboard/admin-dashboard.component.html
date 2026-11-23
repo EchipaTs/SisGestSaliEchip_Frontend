@@ -1,0 +1,86 @@
+<section class="page">
+  <div class="page-header">
+    <div>
+      <h1>Panou de administrare</h1>
+      @if (adminName()) {
+        <p class="muted welcome">Bine ai venit, {{ adminName() }}.</p>
+      }
+    </div>
+    <div class="quick-actions">
+      <a class="btn btn-primary" routerLink="/users">Gestionează utilizatorii</a>
+      <a class="btn" routerLink="/rooms">Gestionează sălile</a>
+    </div>
+  </div>
+
+  @if (errorMessage()) {
+    <div class="alert alert-error" role="alert">
+      {{ errorMessage() }}
+      <button type="button" class="btn btn-small" (click)="load()">Reîncearcă</button>
+    </div>
+  }
+
+  @if (isLoading()) {
+    <p class="muted">Se încarcă datele…</p>
+  } @else if (!errorMessage()) {
+    <div class="summary-grid">
+      <article class="card summary-card">
+        <h2>Utilizatori</h2>
+        <p class="summary-total">{{ users().length }}</p>
+        <ul class="summary-list">
+          @for (item of usersByRole(); track item.role) {
+            <li>
+              <app-role-badge [role]="item.role" />
+              <span>{{ roleLabels[item.role] }}</span>
+              <strong>{{ item.count }}</strong>
+            </li>
+          }
+        </ul>
+        <a routerLink="/users">Vezi toți utilizatorii</a>
+      </article>
+
+      <article class="card summary-card">
+        <h2>Săli</h2>
+        <p class="summary-total">{{ roomSummary().total }}</p>
+        <ul class="summary-list">
+          <li>
+            <span>Active</span>
+            <strong>{{ roomSummary().active }}</strong>
+          </li>
+          <li>
+            <span>Inactive</span>
+            <strong>{{ roomSummary().inactive }}</strong>
+          </li>
+          <li>
+            <span>Clădiri</span>
+            <strong>{{ roomSummary().buildings }}</strong>
+          </li>
+          <li>
+            <span>Locuri în total</span>
+            <strong>{{ roomSummary().totalCapacity }}</strong>
+          </li>
+        </ul>
+        <a routerLink="/rooms">Vezi catalogul de săli</a>
+      </article>
+
+      <article class="card summary-card">
+        <h2>Cereri de examen</h2>
+        <p class="summary-total">{{ requestSummary().pending }}</p>
+        <ul class="summary-list">
+          <li>
+            <span>În așteptare</span>
+            <strong>{{ requestSummary().pending }}</strong>
+          </li>
+          <li>
+            <span>Aprobate</span>
+            <strong>{{ requestSummary().approved }}</strong>
+          </li>
+          <li>
+            <span>Respinse</span>
+            <strong>{{ requestSummary().rejected }}</strong>
+          </li>
+        </ul>
+        <a routerLink="/manage-requests">Vezi cererile de examen</a>
+      </article>
+    </div>
+  }
+</section>

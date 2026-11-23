@@ -47,7 +47,10 @@
 
         <section class="card">
           <h2>Orarul sălii</h2>
-          <p class="muted">Orarul sălii va fi afișat în pagina de calendar.</p>
+          <p class="muted">Vezi rezervările sălii și alege un interval liber.</p>
+          <a class="btn btn-primary" [routerLink]="['/rooms', room.resourceId, 'calendar']">
+            Deschide calendarul
+          </a>
         </section>
       </div>
     } @else {

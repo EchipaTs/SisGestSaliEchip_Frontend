@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
+import { HttpErrorResponse } from '@angular/common/http';
 import { of, throwError } from 'rxjs';
 import { User } from '../../models/user.model';
 import { AuthService } from '../../services/auth.service';
@@ -16,6 +17,7 @@ describe('LoginComponent', () => {
     name: 'Ion Popescu',
     institutionalEmail: 'ion.popescu@usv.ro',
     role: 'teacher',
+    department: 'Informatică',
   };
 
   beforeEach(async () => {
@@ -58,25 +60,37 @@ describe('LoginComponent', () => {
     fill('ion.popescu@usv.ro');
     component.submit();
 
-    expect(authService.login).toHaveBeenCalledWith('ion.popescu@usv.ro');
+    expect(authService.login).toHaveBeenCalledWith('ion.popescu@usv.ro', 'parola123');
     expect(router.navigateByUrl).toHaveBeenCalledWith('/rooms');
   });
 
-  it('shows a message when no account has the email', () => {
-    authService.login.and.returnValue(of(null));
+  it('opens the admin panel after the administrator logs in', () => {
+    authService.login.and.returnValue(of({ ...teacher, role: 'secretariat', office: 'Birou 12' }));
+    fill('secretariat@usv.ro');
+    component.submit();
+
+    expect(router.navigateByUrl).toHaveBeenCalledWith('/admin');
+  });
+
+  it('shows a message when the email or the password is wrong', () => {
+    authService.login.and.returnValue(
+      throwError(() => new HttpErrorResponse({ status: 401, statusText: 'Unauthorized' })),
+    );
     fill('necunoscut@usv.ro');
     component.submit();
 
-    expect(component.errorMessage()).toContain('Nu există niciun cont');
+    expect(component.errorMessage()).toBe('Email sau parolă incorectă.');
     expect(router.navigateByUrl).not.toHaveBeenCalled();
   });
 
   it('shows the error message when login fails', () => {
-    authService.login.and.returnValue(throwError(() => new Error('Serviciul nu este disponibil.')));
+    authService.login.and.returnValue(
+      throwError(() => new HttpErrorResponse({ status: 0, statusText: 'Unknown Error' })),
+    );
     fill('ion.popescu@usv.ro');
     component.submit();
 
-    expect(component.errorMessage()).toBe('Serviciul nu este disponibil.');
+    expect(component.errorMessage()).toContain('Serverul nu răspunde');
     expect(component.isSubmitting()).toBeFalse();
   });
 });

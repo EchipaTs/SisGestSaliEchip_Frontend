@@ -1,0 +1,23 @@
+.filter {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.table-card {
+  padding: 0;
+  overflow-x: auto;
+}
+
+.small {
+  font-size: 0.85rem;
+  margin-top: 0.15rem;
+}
+
+.actions {
+  text-align: right;
+  white-space: nowrap;
+
+  button + button {
+    margin-left: 0.5rem;
+  }
+}
