@@ -24,3 +24,7 @@ npm run lint
 npm run format:check
 npm test
 npm run build
+
+
+Rezumat test E2E (Cypress): https://claude.ai/artifact/3eGzFrh95aywUtEKm57HKx
+Raport pentest (ZAP): https://claude.ai/artifact/9o6oLffZohN62NZUfvS2zX
