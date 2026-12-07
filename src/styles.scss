@@ -263,3 +263,10 @@ h3 {
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+
+// La printare (ex. exportul unui raport ca PDF), bara de navigare nu are ce căuta pe pagină
+@media print {
+  .navbar {
+    display: none !important;
+  }
+}

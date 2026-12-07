@@ -22,6 +22,7 @@ const NAV_ITEMS: readonly NavItem[] = [
   { label: 'Cererile mele', route: '/my-bookings', roles: [USER_ROLE.GROUP_LEADER] },
   { label: 'Cereri examen', route: '/manage-requests', roles: [USER_ROLE.SECRETARIAT] },
   { label: 'Utilizatori', route: '/users', roles: [USER_ROLE.SECRETARIAT] },
+  { label: 'Statistici ocupare', route: '/occupancy-stats', roles: [USER_ROLE.SECRETARIAT] },
   { label: 'Sincronizare orar', route: '/schedule-sync', roles: [USER_ROLE.SECRETARIAT] },
 ];
 
