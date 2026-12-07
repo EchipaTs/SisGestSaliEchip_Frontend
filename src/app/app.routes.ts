@@ -11,6 +11,7 @@ import { USER_ROLE } from './models/enums';
 import { ProfileComponent } from './profile/profile.component';
 import { RoomDetailsComponent } from './rooms/room-details/room-details.component';
 import { RoomsCatalogComponent } from './rooms/rooms-catalog/rooms-catalog.component';
+import { ScheduleSyncComponent } from './schedule-sync/schedule-sync.component';
 
 export const routes: Routes = [
   { path: 'login', component: LoginComponent, canActivate: [guestGuard], title: 'Autentificare' },
@@ -42,6 +43,12 @@ export const routes: Routes = [
         component: UsersListComponent,
         canActivate: [roleGuard(USER_ROLE.SECRETARIAT)],
         title: 'Utilizatori',
+      },
+      {
+        path: 'schedule-sync',
+        component: ScheduleSyncComponent,
+        canActivate: [roleGuard(USER_ROLE.SECRETARIAT)],
+        title: 'Sincronizare orar',
       },
     ],
   },
