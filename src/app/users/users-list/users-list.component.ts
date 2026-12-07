@@ -9,11 +9,18 @@ import { ConfirmDialogComponent } from '../../shared/confirm-dialog/confirm-dial
 import { getErrorMessage } from '../../shared/error-message';
 import { RoleBadgeComponent } from '../../shared/role-badge/role-badge.component';
 import { normalizeText } from '../../shared/text';
+import { ResetPasswordDialogComponent } from '../reset-password-dialog/reset-password-dialog.component';
 import { UserFormDialogComponent } from '../user-form-dialog/user-form-dialog.component';
 
 @Component({
   selector: 'app-users-list',
-  imports: [FormsModule, RoleBadgeComponent, UserFormDialogComponent, ConfirmDialogComponent],
+  imports: [
+    FormsModule,
+    RoleBadgeComponent,
+    UserFormDialogComponent,
+    ConfirmDialogComponent,
+    ResetPasswordDialogComponent,
+  ],
   templateUrl: './users-list.component.html',
   styleUrl: './users-list.component.scss',
 })
@@ -33,6 +40,9 @@ export class UsersListComponent implements OnInit {
   readonly isDeleting = signal(false);
   readonly deleteError = signal('');
 
+  readonly userForPasswordReset = signal<User | null>(null);
+  readonly passwordChangedMessage = signal('');
+
   readonly roles = USER_ROLE_VALUES;
   readonly roleLabels = USER_ROLE_LABELS;
   readonly currentUserId = computed(() => this.authService.currentUser()?.userId ?? null);
@@ -41,6 +51,10 @@ export class UsersListComponent implements OnInit {
     this.authService.currentUser()?.role === USER_ROLE.ADMIN
       ? [USER_ROLE.SECRETARIAT]
       : USER_ROLE_VALUES,
+  );
+  // Doar adminul poate schimba parole, și nu pe ale altor administratori (doar pe a sa)
+  readonly canChangePasswords = computed(
+    () => this.authService.currentUser()?.role === USER_ROLE.ADMIN,
   );
 
   readonly filteredUsers = computed(() => {
@@ -76,6 +90,28 @@ export class UsersListComponent implements OnInit {
 
   isCurrentUser(user: User): boolean {
     return user.userId === this.currentUserId();
+  }
+
+  // Un admin nu poate schimba parola altui admin, dar își poate schimba propria
+  canChangePassword(user: User): boolean {
+    return this.canChangePasswords() && (user.role !== USER_ROLE.ADMIN || this.isCurrentUser(user));
+  }
+
+  askChangePassword(user: User): void {
+    this.passwordChangedMessage.set('');
+    this.userForPasswordReset.set(user);
+  }
+
+  closePasswordReset(): void {
+    this.userForPasswordReset.set(null);
+  }
+
+  onPasswordChanged(): void {
+    const user = this.userForPasswordReset();
+    this.userForPasswordReset.set(null);
+    this.passwordChangedMessage.set(
+      user ? `Parola lui ${user.name} a fost schimbată.` : 'Parola a fost schimbată.',
+    );
   }
 
   openCreate(): void {

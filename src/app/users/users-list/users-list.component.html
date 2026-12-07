@@ -39,6 +39,10 @@
     </div>
   }
 
+  @if (passwordChangedMessage()) {
+    <div class="alert alert-info" role="status">{{ passwordChangedMessage() }}</div>
+  }
+
   @if (isLoading()) {
     <p class="muted">Se încarcă utilizatorii…</p>
   } @else if (!errorMessage()) {
@@ -68,6 +72,11 @@
                   <button type="button" class="btn btn-small" (click)="openEdit(user)">
                     Editează
                   </button>
+                  @if (canChangePassword(user)) {
+                    <button type="button" class="btn btn-small" (click)="askChangePassword(user)">
+                      Schimbă parola
+                    </button>
+                  }
                   <button
                     type="button"
                     class="btn btn-small"
@@ -104,6 +113,14 @@
     [allowedRoles]="creatableRoles()"
     (saved)="onUserSaved($event)"
     (cancelled)="closeForm()"
+  />
+}
+
+@if (userForPasswordReset(); as user) {
+  <app-reset-password-dialog
+    [user]="user"
+    (changed)="onPasswordChanged()"
+    (cancelled)="closePasswordReset()"
   />
 }
 

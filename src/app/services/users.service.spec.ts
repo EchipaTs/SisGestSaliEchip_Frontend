@@ -82,6 +82,16 @@ describe('UsersService', () => {
     request.flush({ ...teacher, ...body });
   });
 
+  it('changes a password with PUT /users/{id}/password', () => {
+    const body = { requestedByUserId: 9, newPassword: 'parolaNoua123' };
+    service.changePassword(2, body).subscribe();
+
+    const request = http.expectOne(`${baseUrl}/2/password`);
+    expect(request.request.method).toBe('PUT');
+    expect(request.request.body).toEqual(body);
+    request.flush(null);
+  });
+
   it('deletes a user with DELETE /users/{id}', () => {
     service.delete(2).subscribe();
 
