@@ -39,6 +39,7 @@ describe('MainLayoutComponent', () => {
       'Cereri examen',
       'Utilizatori',
       'Statistici ocupare',
+      'Sincronizare orar',
     ]);
   });
 
