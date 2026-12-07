@@ -18,7 +18,11 @@ describe('UserFormDialogComponent', () => {
   let usersService: jasmine.SpyObj<UsersService>;
   let element: HTMLElement;
 
-  async function setup(user: User | null, lockRole = false): Promise<void> {
+  async function setup(
+    user: User | null,
+    lockRole = false,
+    allowedRoles?: readonly User['role'][],
+  ): Promise<void> {
     usersService = jasmine.createSpyObj<UsersService>('UsersService', ['create', 'update']);
     await TestBed.configureTestingModule({
       imports: [UserFormDialogComponent],
@@ -27,6 +31,9 @@ describe('UserFormDialogComponent', () => {
     fixture = TestBed.createComponent(UserFormDialogComponent);
     fixture.componentRef.setInput('user', user);
     fixture.componentRef.setInput('lockRole', lockRole);
+    if (allowedRoles) {
+      fixture.componentRef.setInput('allowedRoles', allowedRoles);
+    }
     component = fixture.componentInstance;
     fixture.detectChanges();
     element = fixture.nativeElement as HTMLElement;
@@ -136,6 +143,27 @@ describe('UserFormDialogComponent', () => {
       expect(element.textContent).toContain('Completează câmpul „Departament”.');
     });
 
+    it('creates an admin with no extra field required', () => {
+      usersService.create.and.returnValue(of({ ...USER, role: 'admin' }));
+      component.form.setValue({
+        name: 'Dan Lupu',
+        institutionalEmail: 'dan.lupu@usv.ro',
+        password: 'parola123',
+        role: 'admin',
+        roleDetail: '',
+      });
+      component.save();
+
+      expect(component.form.valid).toBeTrue();
+      expect(usersService.create).toHaveBeenCalledWith({
+        name: 'Dan Lupu',
+        institutionalEmail: 'dan.lupu@usv.ro',
+        password: 'parola123',
+        role: 'admin',
+      });
+      expect(roleDetailLabel()).toBeUndefined();
+    });
+
     it('shows the duplicate-email error returned by the backend', () => {
       usersService.create.and.returnValue(
         throwError(() => new Error('Emailul este deja folosit.')),
@@ -151,6 +179,29 @@ describe('UserFormDialogComponent', () => {
 
       expect(component.errorMessage()).toBe('Emailul este deja folosit.');
       expect(component.isSaving()).toBeFalse();
+    });
+  });
+
+  describe('allowedRoles (used to restrict which roles an admin can create)', () => {
+    function roleOptionValues(): string[] {
+      return [...element.querySelectorAll('#user-role option')]
+        .map((option) => option.getAttribute('value'))
+        .filter((value): value is string => value !== null && value !== '');
+    }
+
+    it('lists every role by default when creating', async () => {
+      await setup(null);
+      expect(roleOptionValues()).toEqual(['teacher', 'secretariat', 'group_leader', 'admin']);
+    });
+
+    it('restricts the role dropdown to the given roles when creating', async () => {
+      await setup(null, false, ['secretariat']);
+      expect(roleOptionValues()).toEqual(['secretariat']);
+    });
+
+    it('still shows every role when editing, even if allowedRoles is restricted', async () => {
+      await setup(USER, false, ['secretariat']);
+      expect(roleOptionValues()).toEqual(['teacher', 'secretariat', 'group_leader', 'admin']);
     });
   });
 

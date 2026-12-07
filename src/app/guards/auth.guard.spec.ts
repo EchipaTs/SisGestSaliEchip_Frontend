@@ -100,8 +100,9 @@ describe('auth guards', () => {
     expect(serialize(await run(homeGuard, '/'))).toBe('/rooms');
   });
 
-  it('getHomeRoute gives the admin panel only to the secretariat', () => {
+  it('getHomeRoute gives the admin panel to the secretariat and to the admin role', () => {
     expect(getHomeRoute('secretariat')).toBe('/admin');
+    expect(getHomeRoute('admin')).toBe('/admin');
     expect(getHomeRoute('teacher')).toBe('/rooms');
     expect(getHomeRoute('group_leader')).toBe('/rooms');
     expect(getHomeRoute(null)).toBe('/rooms');

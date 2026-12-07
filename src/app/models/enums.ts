@@ -3,6 +3,10 @@ export const USER_ROLE = {
   TEACHER: 'teacher',
   SECRETARIAT: 'secretariat',
   GROUP_LEADER: 'group_leader',
+  // Rol cu acces la tot din aplicație; nu poate crea decât conturi de secretariat.
+  // Notă: backend-ul nu acceptă încă acest rol la crearea userilor (vezi UserService.ValidateRole) -
+  // suportul pentru el urmează să fie adăugat acolo.
+  ADMIN: 'admin',
 } as const;
 
 export type UserRole = (typeof USER_ROLE)[keyof typeof USER_ROLE];
@@ -13,22 +17,24 @@ export const USER_ROLE_LABELS: Readonly<Record<UserRole, string>> = {
   teacher: 'Cadru didactic',
   secretariat: 'Secretariat',
   group_leader: 'Șef de grupă',
+  admin: 'Administrator',
 };
 
 export const USER_ROLE_BADGES: Readonly<Record<UserRole, string>> = {
   teacher: 'CADRU DIDACTIC',
   secretariat: 'SECRETARIAT',
   group_leader: 'ȘEF GRUPĂ',
+  admin: 'ADMIN',
 };
 
-// Câmpul suplimentar cerut de backend pentru fiecare rol
+// Câmpul suplimentar cerut de backend pentru fiecare rol; adminul nu are niciun câmp suplimentar
 export const USER_ROLE_EXTRA_FIELD = {
   teacher: 'department',
   secretariat: 'office',
   group_leader: 'groupCode',
-} as const satisfies Record<UserRole, string>;
+} as const satisfies Partial<Record<UserRole, string>>;
 
-export type UserRoleExtraField = (typeof USER_ROLE_EXTRA_FIELD)[UserRole];
+export type UserRoleExtraField = (typeof USER_ROLE_EXTRA_FIELD)[keyof typeof USER_ROLE_EXTRA_FIELD];
 
 export const USER_ROLE_EXTRA_FIELD_LABELS: Readonly<Record<UserRoleExtraField, string>> = {
   department: 'Departament',

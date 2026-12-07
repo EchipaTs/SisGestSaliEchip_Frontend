@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Observable, catchError, finalize, of, share, tap } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { UserRole } from '../models/enums';
+import { USER_ROLE, UserRole } from '../models/enums';
 import { User } from '../models/user.model';
 import { UsersService } from './users.service';
 
@@ -59,9 +59,10 @@ export class AuthService {
     return this.pendingRestore;
   }
 
+  // Adminul trece de orice verificare de rol - are acces peste tot în aplicație
   hasRole(...roles: UserRole[]): boolean {
     const role = this.role();
-    return role !== null && roles.includes(role);
+    return role !== null && (role === USER_ROLE.ADMIN || roles.includes(role));
   }
 
   refreshCurrentUser(user: User): void {

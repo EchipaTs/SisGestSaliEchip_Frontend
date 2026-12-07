@@ -68,7 +68,7 @@
       <label for="user-role">Rol</label>
       <select id="user-role" formControlName="role">
         <option value="" disabled>Alege rolul</option>
-        @for (role of roles; track role) {
+        @for (role of roles(); track role) {
           <option [value]="role">{{ roleLabels[role] }}</option>
         }
       </select>

@@ -23,6 +23,13 @@ const LEADER: User = {
   groupCode: '3141A',
 };
 
+const ADMIN: User = {
+  userId: 9,
+  name: 'Admin Principal',
+  institutionalEmail: 'admin@usv.ro',
+  role: 'admin',
+};
+
 describe('ProfileComponent', () => {
   let fixture: ComponentFixture<ProfileComponent>;
   let component: ProfileComponent;
@@ -84,6 +91,18 @@ describe('ProfileComponent', () => {
   it('shows a dash when the role field is empty', async () => {
     await setup({ ...TEACHER, department: null });
     expect(component.roleDetailValue()).toBe('—');
+  });
+
+  it('hides the role detail row for an admin, who has no extra field', async () => {
+    await setup(ADMIN);
+
+    const text = element.querySelector('.info')?.textContent ?? '';
+    expect(text).toContain('Admin Principal');
+    expect(text).toContain('Administrator');
+    expect(text).not.toContain('Departament');
+    expect(text).not.toContain('Cod grupă');
+    expect(text).not.toContain('Birou');
+    expect(component.roleDetailLabel()).toBe('');
   });
 
   it('opens the edit dialog with the role locked', async () => {
