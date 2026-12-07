@@ -18,8 +18,10 @@
       <dd>{{ user.institutionalEmail }}</dd>
       <dt>Rol</dt>
       <dd><app-role-badge [role]="user.role" /> {{ roleLabel() }}</dd>
-      <dt>{{ roleDetailLabel() }}</dt>
-      <dd>{{ roleDetailValue() }}</dd>
+      @if (roleDetailLabel(); as label) {
+        <dt>{{ label }}</dt>
+        <dd>{{ roleDetailValue() }}</dd>
+      }
     </dl>
 
     <a class="btn" routerLink="/my-bookings">{{ bookingsLink() }}</a>

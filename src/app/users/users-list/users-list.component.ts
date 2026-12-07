@@ -1,7 +1,7 @@
 // Pagina de administrare a utilizatorilor
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { USER_ROLE_LABELS, USER_ROLE_VALUES, UserRole } from '../../models/enums';
+import { USER_ROLE, USER_ROLE_LABELS, USER_ROLE_VALUES, UserRole } from '../../models/enums';
 import { User } from '../../models/user.model';
 import { AuthService } from '../../services/auth.service';
 import { UsersService } from '../../services/users.service';
@@ -36,6 +36,12 @@ export class UsersListComponent implements OnInit {
   readonly roles = USER_ROLE_VALUES;
   readonly roleLabels = USER_ROLE_LABELS;
   readonly currentUserId = computed(() => this.authService.currentUser()?.userId ?? null);
+  // Adminul poate crea doar conturi de secretariat; secretariatul păstrează accesul la toate rolurile
+  readonly creatableRoles = computed(() =>
+    this.authService.currentUser()?.role === USER_ROLE.ADMIN
+      ? [USER_ROLE.SECRETARIAT]
+      : USER_ROLE_VALUES,
+  );
 
   readonly filteredUsers = computed(() => {
     const search = normalizeText(this.search());

@@ -27,6 +27,9 @@ import { USER_ROLE_BADGES, UserRole } from '../../models/enums';
     .role-badge--group_leader {
       background: var(--color-role-group-leader);
     }
+    .role-badge--admin {
+      background: var(--color-role-admin);
+    }
   `,
 })
 export class RoleBadgeComponent {

@@ -19,7 +19,7 @@ describe('app routes', () => {
     restoreSession: () => of(user()),
     hasRole: (...roles: UserRole[]) => {
       const role = user()?.role;
-      return role !== undefined && roles.includes(role);
+      return role !== undefined && (role === 'admin' || roles.includes(role));
     },
     logout: () => user.set(null),
   };
@@ -55,6 +55,18 @@ describe('app routes', () => {
   it('opens the admin panel at the start address for the secretariat', async () => {
     signIn('secretariat');
     expect(await open('/')).toBe('/admin');
+  });
+
+  it('opens the admin panel at the start address for the admin role too', async () => {
+    signIn('admin');
+    expect(await open('/')).toBe('/admin');
+  });
+
+  it('lets the admin role into every page that is otherwise restricted to the secretariat', async () => {
+    signIn('admin');
+    for (const url of ['/admin', '/manage-requests', '/users', '/occupancy-stats', '/schedule-sync']) {
+      expect(await open(url)).toBe(url);
+    }
   });
 
   it('opens the rooms page at the start address for a teacher', async () => {
@@ -101,6 +113,26 @@ describe('app routes', () => {
   it('keeps the exam requests page closed to group leaders', async () => {
     signIn('group_leader');
     expect(await open('/manage-requests')).toBe('/rooms');
+  });
+
+  it('opens the occupancy statistics page for the secretariat', async () => {
+    signIn('secretariat');
+    expect(await open('/occupancy-stats')).toBe('/occupancy-stats');
+  });
+
+  it('keeps the occupancy statistics page closed to teachers', async () => {
+    signIn('teacher');
+    expect(await open('/occupancy-stats')).toBe('/rooms');
+  });
+
+  it('opens the schedule sync page for the secretariat', async () => {
+    signIn('secretariat');
+    expect(await open('/schedule-sync')).toBe('/schedule-sync');
+  });
+
+  it('keeps the schedule sync page closed to teachers', async () => {
+    signIn('teacher');
+    expect(await open('/schedule-sync')).toBe('/rooms');
   });
 
   it('sends anonymous users to login and remembers the page they wanted', async () => {

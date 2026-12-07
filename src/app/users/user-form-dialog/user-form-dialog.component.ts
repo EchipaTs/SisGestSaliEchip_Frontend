@@ -32,6 +32,9 @@ export class UserFormDialogComponent implements OnInit {
 
   readonly user = input<User | null>(null);
   readonly lockRole = input(false);
+  // Rolurile afișate în listă la crearea unui cont nou (ex. adminul poate crea doar secretariat).
+  // La editare se afișează mereu toate rolurile, ca rolul curent al userului să fie mereu o opțiune validă.
+  readonly allowedRoles = input<readonly UserRole[]>(USER_ROLE_VALUES);
 
   readonly saved = output<User>();
   readonly cancelled = output<void>();
@@ -41,7 +44,7 @@ export class UserFormDialogComponent implements OnInit {
   readonly isSaving = signal(false);
   readonly selectedRole = signal<UserRole | ''>('');
 
-  readonly roles = USER_ROLE_VALUES;
+  readonly roles = computed(() => (this.isEditMode() ? USER_ROLE_VALUES : this.allowedRoles()));
   readonly roleLabels = USER_ROLE_LABELS;
   readonly maxNameLength = MAX_NAME_LENGTH;
   readonly minPasswordLength = MIN_PASSWORD_LENGTH;
@@ -54,16 +57,26 @@ export class UserFormDialogComponent implements OnInit {
     roleDetail: ['', notBlankValidator],
   });
 
-  // Eticheta câmpului suplimentar: departament, birou sau cod grupă, după rolul ales
+  // Eticheta câmpului suplimentar: departament, birou sau cod grupă, după rolul ales.
+  // Adminul nu are câmp suplimentar, deci pentru el eticheta rămâne goală.
   readonly roleDetailLabel = computed(() => {
     const role = this.selectedRole();
-    return isUserRole(role) ? USER_ROLE_EXTRA_FIELD_LABELS[USER_ROLE_EXTRA_FIELD[role]] : '';
+    if (!isUserRole(role)) {
+      return '';
+    }
+    const field = USER_ROLE_EXTRA_FIELD[role as keyof typeof USER_ROLE_EXTRA_FIELD];
+    return field ? USER_ROLE_EXTRA_FIELD_LABELS[field] : '';
   });
 
   constructor() {
     this.form.controls.role.valueChanges.pipe(takeUntilDestroyed()).subscribe((role) => {
       this.selectedRole.set(role);
       this.form.controls.roleDetail.reset(this.initialRoleDetail(role));
+      // Adminul nu are câmp suplimentar, deci controlul nu mai trebuie să fie obligatoriu doar pentru el;
+      // pentru orice alt rol (inclusiv cel neales încă) câmpul rămâne obligatoriu, ca înainte.
+      const roleDetailControl = this.form.controls.roleDetail;
+      roleDetailControl.setValidators(role === 'admin' ? [] : [notBlankValidator]);
+      roleDetailControl.updateValueAndValidity();
     });
   }
 

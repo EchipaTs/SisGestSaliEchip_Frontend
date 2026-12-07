@@ -39,6 +39,7 @@ describe('admin stats', () => {
       { role: 'teacher', count: 2 },
       { role: 'secretariat', count: 1 },
       { role: 'group_leader', count: 0 },
+      { role: 'admin', count: 0 },
     ]);
   });
 

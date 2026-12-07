@@ -11,11 +11,12 @@ export interface User {
   groupCode?: string | null;
 }
 
-// Fiecare rol trimite doar câmpul lui: department, office sau groupCode
+// Fiecare rol trimite doar câmpul lui: department, office sau groupCode; adminul n-are câmp suplimentar
 export type RoleFields =
   | { role: 'teacher'; department: string }
   | { role: 'secretariat'; office: string }
-  | { role: 'group_leader'; groupCode: string };
+  | { role: 'group_leader'; groupCode: string }
+  | { role: 'admin' };
 
 interface UserDetails {
   name: string;

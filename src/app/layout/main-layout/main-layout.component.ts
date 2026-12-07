@@ -11,17 +11,32 @@ interface NavItem {
   roles: readonly UserRole[];
 }
 
+// Adminul are acces peste tot, deci vede tot ce vede secretariatul (plus ce vede orice alt rol)
 const NAV_ITEMS: readonly NavItem[] = [
-  { label: 'Panou', route: '/admin', roles: [USER_ROLE.SECRETARIAT] },
+  { label: 'Panou', route: '/admin', roles: [USER_ROLE.SECRETARIAT, USER_ROLE.ADMIN] },
   { label: 'Săli', route: '/rooms', roles: USER_ROLE_VALUES },
   {
     label: 'Rezervările mele',
     route: '/my-bookings',
-    roles: [USER_ROLE.TEACHER, USER_ROLE.SECRETARIAT],
+    roles: [USER_ROLE.TEACHER, USER_ROLE.SECRETARIAT, USER_ROLE.ADMIN],
   },
   { label: 'Cererile mele', route: '/my-bookings', roles: [USER_ROLE.GROUP_LEADER] },
-  { label: 'Cereri examen', route: '/manage-requests', roles: [USER_ROLE.SECRETARIAT] },
-  { label: 'Utilizatori', route: '/users', roles: [USER_ROLE.SECRETARIAT] },
+  {
+    label: 'Cereri examen',
+    route: '/manage-requests',
+    roles: [USER_ROLE.SECRETARIAT, USER_ROLE.ADMIN],
+  },
+  { label: 'Utilizatori', route: '/users', roles: [USER_ROLE.SECRETARIAT, USER_ROLE.ADMIN] },
+  {
+    label: 'Statistici ocupare',
+    route: '/occupancy-stats',
+    roles: [USER_ROLE.SECRETARIAT, USER_ROLE.ADMIN],
+  },
+  {
+    label: 'Sincronizare orar',
+    route: '/schedule-sync',
+    roles: [USER_ROLE.SECRETARIAT, USER_ROLE.ADMIN],
+  },
 ];
 
 @Component({

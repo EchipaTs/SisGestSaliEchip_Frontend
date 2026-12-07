@@ -1,0 +1,97 @@
+<section class="page">
+  <div class="page-header">
+    <h1>Statistici de ocupare săli</h1>
+    <div class="actions">
+      <button type="button" class="btn btn-small" [disabled]="stats().length === 0" (click)="downloadCsv()">
+        Exportă Excel (.csv)
+      </button>
+      <button type="button" class="btn btn-small" [disabled]="stats().length === 0" (click)="printReport()">
+        Exportă PDF (printare)
+      </button>
+    </div>
+  </div>
+
+  <div class="card filters" role="search">
+    <div class="form-field">
+      <label for="stats-building">Clădire</label>
+      <select id="stats-building" [ngModel]="building()" (ngModelChange)="building.set($event)">
+        <option value="">Toate clădirile</option>
+        @for (building of buildings(); track building) {
+          <option [value]="building">{{ building }}</option>
+        }
+      </select>
+    </div>
+    <div class="form-field">
+      <label for="stats-capacity">Capacitate minimă</label>
+      <input
+        id="stats-capacity"
+        type="number"
+        min="0"
+        [ngModel]="minCapacity()"
+        (ngModelChange)="minCapacity.set($event)"
+      />
+    </div>
+    <div class="form-field">
+      <label for="stats-from">De la</label>
+      <input id="stats-from" type="date" [ngModel]="from()" (ngModelChange)="from.set($event)" />
+    </div>
+    <div class="form-field">
+      <label for="stats-to">Până la</label>
+      <input id="stats-to" type="date" [ngModel]="to()" (ngModelChange)="to.set($event)" />
+    </div>
+    <div class="form-actions filter-actions">
+      <button type="button" class="btn" (click)="resetFilters()">Resetează</button>
+      <button type="button" class="btn btn-primary" (click)="load()">Aplică</button>
+    </div>
+  </div>
+
+  @if (errorMessage()) {
+    <div class="alert alert-error" role="alert">
+      {{ errorMessage() }}
+      <button type="button" class="btn btn-small" (click)="load()">Reîncearcă</button>
+    </div>
+  }
+
+  @if (isLoading()) {
+    <p class="muted">Se calculează statisticile…</p>
+  } @else if (!errorMessage() && hasSearched()) {
+    <div class="card table-card" id="occupancy-report">
+      <table class="table">
+        <thead>
+          <tr>
+            <th scope="col">Sală</th>
+            <th scope="col">Clădire</th>
+            <th scope="col">Capacitate</th>
+            <th scope="col">Ore rezervate</th>
+            <th scope="col">Ore disponibile</th>
+            <th scope="col">Grad de ocupare</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (stat of stats(); track stat.resourceId) {
+            <tr>
+              <td>{{ stat.roomName }}</td>
+              <td>{{ stat.building }}</td>
+              <td>{{ stat.capacity }}</td>
+              <td>{{ stat.reservedHours }}</td>
+              <td>{{ stat.availableHours }}</td>
+              <td>
+                <span class="chip" [class.chip-success]="stat.occupancyRate >= 0.5">
+                  {{ formatPercent(stat.occupancyRate) }}
+                </span>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="6" class="muted">Nicio sală nu corespunde filtrelor.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    @if (stats().length > 0) {
+      <p class="muted">Total ore rezervate în intervalul selectat: {{ totalReservedHours() }}.</p>
+    }
+  }
+</section>

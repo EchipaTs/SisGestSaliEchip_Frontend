@@ -8,9 +8,11 @@ import { AuthService } from '../services/auth.service';
 export const DEFAULT_AUTHENTICATED_ROUTE = '/rooms';
 export const ADMIN_ROUTE = '/admin';
 
-// Administratorul (secretariatul) începe la panoul de administrare, ceilalți la săli
+// Secretariatul și adminul încep la panoul de administrare, ceilalți la săli
 export function getHomeRoute(role: UserRole | null): string {
-  return role === USER_ROLE.SECRETARIAT ? ADMIN_ROUTE : DEFAULT_AUTHENTICATED_ROUTE;
+  return role === USER_ROLE.SECRETARIAT || role === USER_ROLE.ADMIN
+    ? ADMIN_ROUTE
+    : DEFAULT_AUTHENTICATED_ROUTE;
 }
 
 // Fiecare gardă reia întâi sesiunea salvată, ca rolul să fie cel de pe server

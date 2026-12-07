@@ -75,4 +75,45 @@ describe('UsersListComponent', () => {
     expect(usersService.delete).toHaveBeenCalledWith(2);
     expect(usersService.getAll).toHaveBeenCalledTimes(2);
   });
+
+  it('lets the secretariat create a user of any role', () => {
+    expect(component.creatableRoles()).toEqual(['teacher', 'secretariat', 'group_leader', 'admin']);
+  });
+});
+
+describe('UsersListComponent (logged in as admin)', () => {
+  let fixture: ComponentFixture<UsersListComponent>;
+  let component: UsersListComponent;
+
+  beforeEach(async () => {
+    const usersService = jasmine.createSpyObj<UsersService>('UsersService', ['getAll', 'delete']);
+    usersService.getAll.and.returnValue(of([]));
+
+    await TestBed.configureTestingModule({
+      imports: [UsersListComponent],
+      providers: [
+        { provide: UsersService, useValue: usersService },
+        {
+          provide: AuthService,
+          useValue: {
+            currentUser: signal<User>({
+              userId: 9,
+              name: 'Admin Principal',
+              institutionalEmail: 'admin@usv.ro',
+              role: 'admin',
+            }),
+            refreshCurrentUser: jasmine.createSpy(),
+          },
+        },
+      ],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(UsersListComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('restricts the admin to creating only secretariat accounts', () => {
+    expect(component.creatableRoles()).toEqual(['secretariat']);
+  });
 });

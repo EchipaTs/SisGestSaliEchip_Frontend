@@ -45,3 +45,36 @@ export function getErrorMessage(err: unknown): string {
   }
   return err instanceof Error ? err.message : UNEXPECTED_MESSAGE;
 }
+
+// Pentru request-urile cu responseType: 'blob' (ex. descărcarea unui .ics), Angular nu
+// deserializează automat corpul erorii - dacă serverul a răspuns cu JSON/text, acesta
+// ajunge tot ca Blob în err.error și trebuie citit separat.
+export async function getBlobErrorMessage(err: unknown): Promise<string> {
+  if (!(err instanceof HttpErrorResponse) || !(err.error instanceof Blob)) {
+    return getErrorMessage(err);
+  }
+  if (err.status === 0) {
+    return SERVER_UNREACHABLE_MESSAGE;
+  }
+
+  let text: string;
+  try {
+    text = await err.error.text();
+  } catch {
+    return UNEXPECTED_MESSAGE;
+  }
+
+  try {
+    const parsed: unknown = JSON.parse(text);
+    if (typeof parsed === 'string' && parsed.trim() !== '') {
+      return parsed;
+    }
+  } catch {
+    // corpul nu e JSON, folosim textul brut mai jos
+  }
+
+  if (text.trim() !== '') {
+    return text;
+  }
+  return err.status === 404 ? NOT_FOUND_MESSAGE : SERVER_MESSAGE;
+}
