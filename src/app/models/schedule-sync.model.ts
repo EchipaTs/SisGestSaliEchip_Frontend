@@ -1,35 +1,54 @@
-// Modelele pentru sincronizarea cadrelor didactice și a orarului (import CSV + export .ics)
+// Modelele pentru sincronizarea orarului cadrelor didactice (import CSV + export .ics)
+// Formatul coincide cu contractul expus de backend (Controllers/ScheduleController.cs):
+//   - POST /api/schedule/import primește fișierul și validează/salvează totul pe server
+//     (import tot-sau-nimic: dacă există fie și o singură eroare, nu se salvează nimic)
+//   - GET /api/schedule/ics/teacher/{userId}?semester=... și
+//     GET /api/schedule/ics/room/{roomId}?semester=... întorc direct fișierul .ics
 
-// O linie validă din fișierul importat: un curs ținut de un profesor, într-o sală, într-un interval orar
-export interface ScheduleImportRow {
-  professorName: string;
-  professorEmail: string;
-  department: string;
-  courseName: string;
-  roomName: string;
-  dayOfWeek: string;
-  startTime: string; // format HH:mm
-  endTime: string; // format HH:mm
+// Rezultatul întors de server la import: fie numărul de linii importate, fie erorile găsite
+export interface ScheduleImportError {
+  line: number;
+  message: string;
 }
 
-// O eroare de validare găsită la o anumită linie din fișier
-export interface ScheduleImportError {
+export interface ScheduleImportResult {
+  imported: number;
+  errors: ScheduleImportError[];
+}
+
+// O linie din CSV, folosită DOAR pentru previzualizarea locală înainte de trimitere.
+// Validarea care contează (există profesorul/sala, nu se suprapune cu alt orar) se face pe server;
+// aici verificăm doar formatul (numărul de coloane, email, zi, interval orar).
+export interface ScheduleImportPreviewRow {
+  email: string;
+  professorName: string | null; // completat local dacă emailul se potrivește cu un cadru didactic cunoscut
+  subject: string;
+  roomName: string;
+  weekDay: number; // 1 = luni ... 7 = duminică
+  startTime: string; // HH:mm
+  endTime: string; // HH:mm
+  semester: string;
+}
+
+export interface ScheduleImportPreviewError {
   rowNumber: number;
   rawLine: string;
   message: string;
 }
 
-export interface ScheduleImportResult {
-  entries: ScheduleImportRow[];
-  errors: ScheduleImportError[];
+export interface ScheduleImportPreview {
+  rows: ScheduleImportPreviewRow[];
+  errors: ScheduleImportPreviewError[];
 }
 
-export const SCHEDULE_IMPORT_CSV_HEADER =
-  'nume,email,departament,curs,sala,zi,oraInceput,oraSfarsit';
+// email;disciplina;sala;zi;oraInceput;oraSfarsit;semestru (delimitat cu ";", conform ScheduleService.cs)
+export const SCHEDULE_IMPORT_CSV_HEADER = 'email;disciplina;sala;zi;oraInceput;oraSfarsit;semestru';
 
-export const SCHEDULE_IMPORT_COLUMN_COUNT = 8;
+export const SCHEDULE_IMPORT_COLUMN_COUNT = 7;
 
-export const WEEKDAY_NAMES = [
+// Index 0 nefolosit: zilele sunt numerotate 1 (luni) - 7 (duminică), ca în backend
+export const WEEKDAY_NAMES: readonly string[] = [
+  '',
   'Luni',
   'Marți',
   'Miercuri',
@@ -37,4 +56,16 @@ export const WEEKDAY_NAMES = [
   'Vineri',
   'Sâmbătă',
   'Duminică',
-] as const;
+];
+
+export interface ScheduleSemesterOption {
+  value: string;
+  label: string;
+}
+
+// Backend-ul (SemesterCalendar.cs) acceptă doar aceste două valori pentru export .ics;
+// nu există niciun endpoint care să le expună, așa că sunt fixate și aici.
+export const SCHEDULE_SEMESTERS: readonly ScheduleSemesterOption[] = [
+  { value: '2026-1', label: 'Semestrul 1 (2026-1)' },
+  { value: '2027-2', label: 'Semestrul 2 (2027-2)' },
+];

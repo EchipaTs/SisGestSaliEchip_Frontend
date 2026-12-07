@@ -1,15 +1,14 @@
 <section class="page">
   <div class="page-header">
-    <h1>Sincronizare cadre didactice și orar</h1>
+    <h1>Sincronizare orar cadre didactice</h1>
     <button type="button" class="btn btn-small" (click)="downloadSampleCsv()">
       Descarcă model CSV
     </button>
   </div>
 
   <p class="muted">
-    Importă un fișier CSV cu profesorii și orarul lor pentru începutul semestrului, apoi
-    descarcă un calendar (.ics) pentru fiecare profesor, de sincronizat cu aplicația lui de
-    calendar.
+    Importă un fișier CSV cu orarul cadrelor didactice pentru un semestru, apoi descarcă un
+    calendar (.ics) pentru un profesor sau pentru o sală, de sincronizat cu aplicația de calendar.
   </p>
 
   <div class="card">
@@ -17,53 +16,61 @@
       <label for="schedule-file">Fișier CSV</label>
       <input id="schedule-file" type="file" accept=".csv,text/csv" (change)="onFileSelected($event)" />
       <span class="field-hint">
-        Coloane așteptate: nume, email, departament, curs, sala, zi, oraInceput, oraSfarsit.
+        Coloane așteptate (separate prin „;”): email, disciplina, sala, zi (1 = luni … 7 =
+        duminică), oraInceput, oraSfarsit, semestru.
       </span>
     </div>
 
     @if (fileErrorMessage()) {
       <div class="alert alert-error" role="alert">{{ fileErrorMessage() }}</div>
     }
-
-    @if (isImporting()) {
-      <p class="muted">Se procesează „{{ selectedFileName() }}”…</p>
-    }
   </div>
 
-  @if (result(); as importResult) {
-    @if (importResult.errors.length > 0) {
+  @if (preview(); as filePreview) {
+    <div class="alert alert-info">
+      Previzualizare locală a fișierului „{{ selectedFileName() }}” — verifică doar formatul
+      liniilor. Validarea reală (dacă profesorul și sala există, dacă nu se suprapune cu alt orar)
+      se face la trimiterea către server.
+    </div>
+
+    @if (filePreview.errors.length > 0) {
       <div class="alert alert-error" role="alert">
-        <strong>{{ importResult.errors.length }} linii nu au putut fi importate:</strong>
+        <strong>{{ filePreview.errors.length }} linii au un format invalid:</strong>
         <ul>
-          @for (error of importResult.errors; track error.rowNumber) {
+          @for (error of filePreview.errors; track error.rowNumber) {
             <li>Linia {{ error.rowNumber }}: {{ error.message }}</li>
           }
         </ul>
       </div>
     }
 
-    @if (importResult.entries.length > 0) {
+    @if (filePreview.rows.length > 0) {
       <div class="card table-card">
         <table class="table">
           <thead>
             <tr>
-              <th scope="col">Profesor</th>
-              <th scope="col">Departament</th>
-              <th scope="col">Curs</th>
+              <th scope="col">Email profesor</th>
+              <th scope="col">Disciplină</th>
               <th scope="col">Sală</th>
               <th scope="col">Zi</th>
               <th scope="col">Interval</th>
+              <th scope="col">Semestru</th>
             </tr>
           </thead>
           <tbody>
-            @for (entry of importResult.entries; track $index) {
+            @for (row of filePreview.rows; track $index) {
               <tr>
-                <td>{{ entry.professorName }}</td>
-                <td>{{ entry.department }}</td>
-                <td>{{ entry.courseName }}</td>
-                <td>{{ entry.roomName }}</td>
-                <td>{{ entry.dayOfWeek }}</td>
-                <td>{{ entry.startTime }} - {{ entry.endTime }}</td>
+                <td>
+                  {{ row.email }}
+                  @if (row.professorName) {
+                    <span class="muted"> ({{ row.professorName }})</span>
+                  }
+                </td>
+                <td>{{ row.subject }}</td>
+                <td>{{ row.roomName }}</td>
+                <td>{{ row.weekDay }}</td>
+                <td>{{ row.startTime }} - {{ row.endTime }}</td>
+                <td>{{ row.semester }}</td>
               </tr>
             }
           </tbody>
@@ -71,34 +78,112 @@
       </div>
 
       <div class="card">
-        <h2>Export calendar (.ics)</h2>
-        <div class="form-row">
-          <div class="form-field">
-            <label for="professor-select">Profesor</label>
-            <select
-              id="professor-select"
-              [ngModel]="selectedProfessorEmail()"
-              (ngModelChange)="selectedProfessorEmail.set($event)"
-            >
-              @for (professor of professors(); track professor.professorEmail) {
-                <option [value]="professor.professorEmail">{{ professor.professorName }}</option>
-              }
-            </select>
-          </div>
-        </div>
         <div class="form-actions">
+          <button type="button" class="btn btn-small" (click)="reset()" [disabled]="isImporting()">
+            Alege alt fișier
+          </button>
           <button
             type="button"
             class="btn btn-primary"
-            [disabled]="!selectedProfessorEmail()"
-            (click)="downloadIcsForSelectedProfessor()"
+            [disabled]="isImporting()"
+            (click)="importSelectedFile()"
           >
-            Descarcă .ics
+            {{ isImporting() ? 'Se trimite…' : 'Trimite către server' }}
           </button>
         </div>
+
+        @if (importErrorMessage()) {
+          <div class="alert alert-error" role="alert">{{ importErrorMessage() }}</div>
+        }
+
+        @if (importResult(); as result) {
+          @if (result.errors.length > 0) {
+            <div class="alert alert-error" role="alert">
+              <strong>Nimic nu a fost importat — fișierul are {{ result.errors.length }} linii cu erori:</strong>
+              <ul>
+                @for (error of result.errors; track error.line) {
+                  <li>Linia {{ error.line }}: {{ error.message }}</li>
+                }
+              </ul>
+            </div>
+          } @else {
+            <div class="alert alert-info" role="status">
+              {{ result.imported }} linii au fost importate cu succes.
+            </div>
+          }
+        }
       </div>
-    } @else if (importResult.errors.length === 0) {
+    } @else if (filePreview.errors.length === 0) {
       <p class="muted">Fișierul nu conține nicio linie de date.</p>
     }
   }
+
+  <div class="card">
+    <h2>Export calendar (.ics)</h2>
+    <div class="form-field">
+      <label for="semester-select">Semestru</label>
+      <select
+        id="semester-select"
+        [ngModel]="selectedSemester()"
+        (ngModelChange)="selectedSemester.set($event)"
+      >
+        @for (semester of semesters; track semester.value) {
+          <option [value]="semester.value">{{ semester.label }}</option>
+        }
+      </select>
+    </div>
+
+    @if (icsErrorMessage()) {
+      <div class="alert alert-error" role="alert">{{ icsErrorMessage() }}</div>
+    }
+
+    <div class="form-row">
+      <div class="form-field">
+        <label for="teacher-select">Profesor</label>
+        <select
+          id="teacher-select"
+          [ngModel]="selectedTeacherUserId()"
+          (ngModelChange)="selectedTeacherUserId.set($event)"
+        >
+          <option [ngValue]="null">— alege un profesor —</option>
+          @for (teacher of sortedTeachers(); track teacher.userId) {
+            <option [ngValue]="teacher.userId">{{ teacher.name }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="form-field">
+        <label for="room-select">Sală</label>
+        <select
+          id="room-select"
+          [ngModel]="selectedRoomResourceId()"
+          (ngModelChange)="selectedRoomResourceId.set($event)"
+        >
+          <option [ngValue]="null">— alege o sală —</option>
+          @for (room of sortedRooms(); track room.resourceId) {
+            <option [ngValue]="room.resourceId">{{ roomLabel(room) }}</option>
+          }
+        </select>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button
+        type="button"
+        class="btn btn-primary"
+        [disabled]="selectedTeacherUserId() === null || isDownloadingTeacherIcs()"
+        (click)="downloadIcsForSelectedTeacher()"
+      >
+        {{ isDownloadingTeacherIcs() ? 'Se descarcă…' : 'Descarcă .ics profesor' }}
+      </button>
+      <button
+        type="button"
+        class="btn btn-primary"
+        [disabled]="selectedRoomResourceId() === null || isDownloadingRoomIcs()"
+        (click)="downloadIcsForSelectedRoom()"
+      >
+        {{ isDownloadingRoomIcs() ? 'Se descarcă…' : 'Descarcă .ics sală' }}
+      </button>
+    </div>
+  </div>
 </section>

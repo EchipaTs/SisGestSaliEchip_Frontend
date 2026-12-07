@@ -1,24 +1,21 @@
-// Parsarea și validarea fișierului CSV cu orarul cadrelor didactice
+// Previzualizare locală a fișierului CSV cu orarul, înainte de trimiterea lui către server.
+// Verificăm doar formatul (coloane, email, zi, interval orar) - validarea care contează
+// (profesorul și sala există, nu există suprapuneri) se face pe server la import.
 import {
   SCHEDULE_IMPORT_COLUMN_COUNT,
-  ScheduleImportError,
-  ScheduleImportResult,
-  ScheduleImportRow,
-  WEEKDAY_NAMES,
+  ScheduleImportPreview,
+  ScheduleImportPreviewError,
+  ScheduleImportPreviewRow,
 } from '../models/schedule-sync.model';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
 
-function normalizeWeekday(value: string): string | null {
-  const match = WEEKDAY_NAMES.find(
-    (day) => day.localeCompare(value.trim(), 'ro', { sensitivity: 'base' }) === 0,
-  );
-  return match ?? null;
-}
-
-function parseRow(rawLine: string, rowNumber: number): ScheduleImportRow | ScheduleImportError {
-  const columns = rawLine.split(',').map((value) => value.trim());
+function parseRow(
+  rawLine: string,
+  rowNumber: number,
+): ScheduleImportPreviewRow | ScheduleImportPreviewError {
+  const columns = rawLine.split(';').map((value) => value.trim());
 
   if (columns.length !== SCHEDULE_IMPORT_COLUMN_COUNT) {
     return {
@@ -28,44 +25,66 @@ function parseRow(rawLine: string, rowNumber: number): ScheduleImportRow | Sched
     };
   }
 
-  const [professorName, professorEmail, department, courseName, roomName, dayRaw, startTime, endTime] =
-    columns;
+  const [email, subject, roomName, dayRaw, startTime, endTime, semester] = columns;
 
-  if (!professorName || !department || !courseName || !roomName) {
-    return { rowNumber, rawLine, message: 'Lipsesc câmpuri obligatorii (nume, departament, curs sau sală).' };
+  if (!EMAIL_PATTERN.test(email)) {
+    return { rowNumber, rawLine, message: `Adresă de email invalidă: "${email}".` };
   }
 
-  if (!EMAIL_PATTERN.test(professorEmail)) {
-    return { rowNumber, rawLine, message: `Adresă de email invalidă: "${professorEmail}".` };
+  if (!subject || !roomName) {
+    return { rowNumber, rawLine, message: 'Lipsesc câmpuri obligatorii (disciplina sau sala).' };
   }
 
-  const dayOfWeek = normalizeWeekday(dayRaw);
-  if (dayOfWeek === null) {
-    return { rowNumber, rawLine, message: `Zi a săptămânii necunoscută: "${dayRaw}".` };
+  const weekDay = Number.parseInt(dayRaw, 10);
+  if (!Number.isInteger(weekDay) || weekDay < 1 || weekDay > 7 || !/^\d+$/.test(dayRaw)) {
+    return {
+      rowNumber,
+      rawLine,
+      message: `Ziua trebuie să fie un număr între 1 (luni) și 7 (duminică), nu "${dayRaw}".`,
+    };
   }
 
   if (!TIME_PATTERN.test(startTime) || !TIME_PATTERN.test(endTime)) {
-    return { rowNumber, rawLine, message: `Interval orar invalid: "${startTime}-${endTime}" (format așteptat HH:mm).` };
+    return {
+      rowNumber,
+      rawLine,
+      message: `Interval orar invalid: "${startTime}-${endTime}" (format așteptat HH:mm).`,
+    };
   }
 
   if (startTime >= endTime) {
-    return { rowNumber, rawLine, message: `Ora de început (${startTime}) trebuie să fie înaintea orei de sfârșit (${endTime}).` };
+    return {
+      rowNumber,
+      rawLine,
+      message: `Ora de sfârșit (${endTime}) trebuie să fie după ora de început (${startTime}).`,
+    };
   }
 
-  return { professorName, professorEmail, department, courseName, roomName, dayOfWeek, startTime, endTime };
+  if (!semester) {
+    return { rowNumber, rawLine, message: 'Semestrul este obligatoriu.' };
+  }
+
+  return {
+    email: email.toLowerCase(),
+    professorName: null,
+    subject,
+    roomName,
+    weekDay,
+    startTime,
+    endTime,
+    semester,
+  };
 }
 
-function isImportError(value: ScheduleImportRow | ScheduleImportError): value is ScheduleImportError {
+function isPreviewError(
+  value: ScheduleImportPreviewRow | ScheduleImportPreviewError,
+): value is ScheduleImportPreviewError {
   return 'rawLine' in value;
 }
 
-function duplicateKey(entry: ScheduleImportRow): string {
-  return [entry.professorEmail, entry.roomName, entry.dayOfWeek, entry.startTime].join('|').toLowerCase();
-}
-
-// Parsează textul CSV importat; prima linie e tratată ca antet și e ignorată.
-// Întoarce separat liniile valide și erorile, ca utilizatorul să poată corecta fișierul și reîncerca.
-export function parseScheduleImportCsv(csvText: string): ScheduleImportResult {
+// Parsează textul CSV pentru previzualizare; prima linie e tratată ca antet și e ignorată.
+// Nu verifică suprapuneri sau duplicate - acelea sunt responsabilitatea serverului la import.
+export function previewScheduleImportCsv(csvText: string): ScheduleImportPreview {
   const lines = csvText
     .split(/\r?\n/)
     .map((line) => line.trim())
@@ -73,31 +92,20 @@ export function parseScheduleImportCsv(csvText: string): ScheduleImportResult {
 
   const dataLines = lines.length > 0 ? lines.slice(1) : [];
 
-  const entries: ScheduleImportRow[] = [];
-  const errors: ScheduleImportError[] = [];
-  const seenKeys = new Set<string>();
+  const rows: ScheduleImportPreviewRow[] = [];
+  const errors: ScheduleImportPreviewError[] = [];
 
   dataLines.forEach((rawLine, index) => {
     const rowNumber = index + 2; // +2: index 0 = prima linie de date, +1 pt antet
     const parsed = parseRow(rawLine, rowNumber);
 
-    if (isImportError(parsed)) {
+    if (isPreviewError(parsed)) {
       errors.push(parsed);
       return;
     }
 
-    const key = duplicateKey(parsed);
-    if (seenKeys.has(key)) {
-      errors.push({
-        rowNumber,
-        rawLine,
-        message: `Rezervare duplicată pentru ${parsed.professorEmail}, sala ${parsed.roomName}, ${parsed.dayOfWeek} ${parsed.startTime}.`,
-      });
-      return;
-    }
-    seenKeys.add(key);
-    entries.push(parsed);
+    rows.push(parsed);
   });
 
-  return { entries, errors };
+  return { rows, errors };
 }
