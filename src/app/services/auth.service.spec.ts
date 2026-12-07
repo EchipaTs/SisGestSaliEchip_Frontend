@@ -87,6 +87,20 @@ describe('AuthService', () => {
       expect(sessionStorage.getItem(STORAGE_KEY)).toBeNull();
     });
 
+    it('lets the admin role through any hasRole check, even one that does not list it', () => {
+      const admin: User = {
+        userId: 9,
+        name: 'Admin Principal',
+        institutionalEmail: 'admin@usv.ro',
+        role: 'admin',
+      };
+      service.login('admin@usv.ro', 'parola123').subscribe();
+      http.expectOne(`${environment.apiUrl}/auth/login`).flush(admin);
+
+      expect(service.hasRole('secretariat')).toBeTrue();
+      expect(service.hasRole('teacher', 'group_leader')).toBeTrue();
+    });
+
     it('updates the logged-in user only when the saved user is the same one', () => {
       service.login('ion.popescu@usv.ro', 'parola123').subscribe();
       http.expectOne(`${environment.apiUrl}/auth/login`).flush(teacher);

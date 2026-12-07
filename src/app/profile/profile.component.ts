@@ -30,10 +30,14 @@ export class ProfileComponent {
     const user = this.user();
     return user ? USER_ROLE_LABELS[user.role] : '';
   });
-  // Departament, birou sau cod grupă, după rolul utilizatorului
+  // Departament, birou sau cod grupă, după rolul utilizatorului; adminul nu are un asemenea câmp
   readonly roleDetailLabel = computed(() => {
     const user = this.user();
-    return user ? USER_ROLE_EXTRA_FIELD_LABELS[USER_ROLE_EXTRA_FIELD[user.role]] : '';
+    if (!user) {
+      return '';
+    }
+    const field = USER_ROLE_EXTRA_FIELD[user.role as keyof typeof USER_ROLE_EXTRA_FIELD];
+    return field ? USER_ROLE_EXTRA_FIELD_LABELS[field] : '';
   });
   readonly roleDetailValue = computed(() => {
     const user = this.user();

@@ -101,6 +101,7 @@
   <app-user-form-dialog
     [user]="userInForm() ?? null"
     [lockRole]="userInForm()?.userId === currentUserId()"
+    [allowedRoles]="creatableRoles()"
     (saved)="onUserSaved($event)"
     (cancelled)="closeForm()"
   />

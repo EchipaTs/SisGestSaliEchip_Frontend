@@ -43,6 +43,19 @@ describe('MainLayoutComponent', () => {
     ]);
   });
 
+  it('shows every page to the admin, same as the secretariat plus the rooms/reservations items', () => {
+    setup('admin');
+    expect(menuLabels()).toEqual([
+      'Panou',
+      'Săli',
+      'Rezervările mele',
+      'Cereri examen',
+      'Utilizatori',
+      'Statistici ocupare',
+      'Sincronizare orar',
+    ]);
+  });
+
   it('shows the rooms and the own reservations to teachers', () => {
     setup('teacher');
     expect(menuLabels()).toEqual(['Săli', 'Rezervările mele']);

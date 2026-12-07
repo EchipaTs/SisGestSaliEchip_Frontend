@@ -3,7 +3,8 @@ import { USER_ROLE_EXTRA_FIELD, UserRole } from '../models/enums';
 import { RoleFields, User } from '../models/user.model';
 
 export function getRoleFieldValue(user: User): string {
-  return user[USER_ROLE_EXTRA_FIELD[user.role]] ?? '';
+  const field = USER_ROLE_EXTRA_FIELD[user.role as keyof typeof USER_ROLE_EXTRA_FIELD];
+  return field ? (user[field] ?? '') : '';
 }
 
 export function buildRoleFields(role: UserRole, value: string): RoleFields {
@@ -14,5 +15,7 @@ export function buildRoleFields(role: UserRole, value: string): RoleFields {
       return { role, office: value };
     case 'group_leader':
       return { role, groupCode: value };
+    case 'admin':
+      return { role };
   }
 }

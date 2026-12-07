@@ -19,6 +19,14 @@ describe('role fields', () => {
     });
   });
 
+  it('ignores the value given for the admin role, which has no extra field', () => {
+    expect(buildRoleFields('admin', 'orice')).toEqual({ role: 'admin' });
+  });
+
+  it('returns an empty text for the admin role, which has no extra field', () => {
+    expect(getRoleFieldValue({ ...base, role: 'admin' })).toBe('');
+  });
+
   it('reads the field of the role from a user', () => {
     const teacher: User = { ...base, role: 'teacher', department: 'Informatică' };
     const leader: User = { ...base, role: 'group_leader', groupCode: '3141A' };

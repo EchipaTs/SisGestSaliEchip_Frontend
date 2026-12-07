@@ -19,7 +19,7 @@ describe('app routes', () => {
     restoreSession: () => of(user()),
     hasRole: (...roles: UserRole[]) => {
       const role = user()?.role;
-      return role !== undefined && roles.includes(role);
+      return role !== undefined && (role === 'admin' || roles.includes(role));
     },
     logout: () => user.set(null),
   };
@@ -55,6 +55,18 @@ describe('app routes', () => {
   it('opens the admin panel at the start address for the secretariat', async () => {
     signIn('secretariat');
     expect(await open('/')).toBe('/admin');
+  });
+
+  it('opens the admin panel at the start address for the admin role too', async () => {
+    signIn('admin');
+    expect(await open('/')).toBe('/admin');
+  });
+
+  it('lets the admin role into every page that is otherwise restricted to the secretariat', async () => {
+    signIn('admin');
+    for (const url of ['/admin', '/manage-requests', '/users', '/occupancy-stats', '/schedule-sync']) {
+      expect(await open(url)).toBe(url);
+    }
   });
 
   it('opens the rooms page at the start address for a teacher', async () => {
