@@ -8,6 +8,7 @@ import { authGuard, guestGuard, homeGuard, roleGuard } from './guards/auth.guard
 import { MainLayoutComponent } from './layout/main-layout/main-layout.component';
 import { UsersListComponent } from './users/users-list/users-list.component';
 import { USER_ROLE } from './models/enums';
+import { OccupancyStatsComponent } from './occupancy-stats/occupancy-stats.component';
 import { ProfileComponent } from './profile/profile.component';
 import { RoomDetailsComponent } from './rooms/room-details/room-details.component';
 import { RoomsCatalogComponent } from './rooms/rooms-catalog/rooms-catalog.component';
@@ -42,6 +43,12 @@ export const routes: Routes = [
         component: UsersListComponent,
         canActivate: [roleGuard(USER_ROLE.SECRETARIAT)],
         title: 'Utilizatori',
+      },
+      {
+        path: 'occupancy-stats',
+        component: OccupancyStatsComponent,
+        canActivate: [roleGuard(USER_ROLE.SECRETARIAT)],
+        title: 'Statistici ocupare',
       },
     ],
   },

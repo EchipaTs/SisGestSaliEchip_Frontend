@@ -38,6 +38,7 @@ describe('MainLayoutComponent', () => {
       'Rezervările mele',
       'Cereri examen',
       'Utilizatori',
+      'Statistici ocupare',
     ]);
   });
 

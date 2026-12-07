@@ -103,6 +103,16 @@ describe('app routes', () => {
     expect(await open('/manage-requests')).toBe('/rooms');
   });
 
+  it('opens the occupancy statistics page for the secretariat', async () => {
+    signIn('secretariat');
+    expect(await open('/occupancy-stats')).toBe('/occupancy-stats');
+  });
+
+  it('keeps the occupancy statistics page closed to teachers', async () => {
+    signIn('teacher');
+    expect(await open('/occupancy-stats')).toBe('/rooms');
+  });
+
   it('sends anonymous users to login and remembers the page they wanted', async () => {
     expect(await open('/admin')).toBe('/login?returnUrl=%2Fadmin');
   });
