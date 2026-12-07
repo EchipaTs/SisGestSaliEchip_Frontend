@@ -26,3 +26,10 @@ interface UserDetails {
 export type CreateUserRequest = UserDetails & { password: string } & RoleFields;
 
 export type UpdateUserRequest = UserDetails & RoleFields;
+
+// Doar adminul poate schimba parola altui utilizator (și pe a sa); backend-ul identifică
+// adminul după requestedByUserId, nu după autentificare, până vom avea JWT
+export interface ChangePasswordRequest {
+  requestedByUserId: number;
+  newPassword: string;
+}
