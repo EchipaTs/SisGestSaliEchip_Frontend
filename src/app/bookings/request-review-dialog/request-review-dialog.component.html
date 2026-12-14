@@ -24,6 +24,9 @@
         rows="3"
         [maxlength]="maxCommentLength"
       ></textarea>
+      <span class="field-hint">
+        {{ form.controls.comment.value.length }}/{{ maxCommentLength }}
+      </span>
       @if (form.controls.comment.touched && form.controls.comment.invalid) {
         <span class="field-error">Scrie motivul respingerii.</span>
       }
