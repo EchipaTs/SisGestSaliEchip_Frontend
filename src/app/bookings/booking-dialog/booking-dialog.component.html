@@ -84,6 +84,9 @@
           [maxlength]="maxReasonLength"
           placeholder="ex: Laborator, consultații"
         ></textarea>
+        <span class="field-hint">
+          {{ form.controls.reason.value.length }}/{{ maxReasonLength }}
+        </span>
       </div>
     }
 

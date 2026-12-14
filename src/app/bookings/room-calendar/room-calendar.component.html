@@ -35,6 +35,12 @@
         </button>
       </div>
 
+      <ul class="legend">
+        <li><span class="legend-dot occupied"></span> Ocupată</li>
+        <li><span class="legend-dot exam"></span> Cerere de examen</li>
+        <li><span class="legend-dot free"></span> Liberă</li>
+      </ul>
+
       @if (weekError()) {
         <div class="alert alert-error" role="alert">{{ weekError() }}</div>
         <button type="button" class="btn" (click)="loadWeek()">Reîncearcă</button>
@@ -54,7 +60,7 @@
                   <span class="muted">{{ entry.detail }}</span>
                 </div>
               } @empty {
-                <p class="muted free">Liberă</p>
+                <p class="free"><span class="legend-dot free"></span> Liberă</p>
               }
             </section>
           }
